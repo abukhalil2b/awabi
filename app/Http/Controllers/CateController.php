@@ -30,10 +30,42 @@ class CateController extends Controller
 
     public function store(Request $request)
     {
-        Cate::create(['title'=>$request->title]);
+        $request->validate([
+            'title' => ['required', 'string', 'max:255'],
+        ]);
+
+        Cate::create([
+            'title' => $request->title,
+            'app' => 'attendance',
+            'status' => 'active',
+        ]);
 
         return back();
     }
 
-   
+    public function update(Request $request, Cate $cate)
+    {
+        $data = $request->validate([
+            'title' => ['required', 'string', 'min:2', 'max:255'],
+        ]);
+
+        $cate->update(['title' => $data['title']]);
+
+        return response()->json([
+            'status' => true,
+            'title' => $cate->title,
+        ]);
+    }
+
+    public function toggleStatus(Request $request, Cate $cate)
+    {
+        $newStatus = $cate->status === 'disable' ? 'active' : 'disable';
+        $cate->status = $newStatus;
+        $cate->save();
+
+        return response()->json([
+            'status' => true,
+            'cate_status' => $cate->status,
+        ]);
+    }
 }

@@ -8,8 +8,6 @@
 
     <title>مسابقة المثقف الأول </title>
 
-    @livewireStyles
-
     <!-- Scripts -->
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <style>
@@ -34,8 +32,6 @@
         </main>
     </div>
     <footer class="my-6 py-6 text-center">All @copyright Reserved</footer>
-
-    @livewireScripts
 </body>
 
 </html>

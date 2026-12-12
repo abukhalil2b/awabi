@@ -6,8 +6,6 @@ use App\Http\Controllers\CateController;
 use App\Http\Controllers\QuestionController;
 use App\Http\Controllers\AnswerController;
 use App\Http\Controllers\RoundplayController;
-use App\Http\Livewire\Admin\Permission\Create as PermissionCreate;
-
 use App\Http\Controllers\PermissionController;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
@@ -62,6 +60,14 @@ Route::middleware(['auth'])->group(function () {
         ->middleware('userPermission:attendance.user.create')
         ->name('admin.attendance.user.create');
 
+    Route::post('admin/attendance/user/reset-password', [UserController::class, 'resetPassword'])
+        ->middleware('userPermission:attendance.user.create')
+        ->name('admin.attendance.user.reset_password');
+
+    Route::post('admin/attendance/user/reset-name', [UserController::class, 'resetName'])
+        ->middleware('userPermission:attendance.user.create')
+        ->name('admin.attendance.user.reset_name');
+
     Route::get('admin/attendance/user/show/{id}', [UserController::class, 'show'])
         ->middleware('userPermission:attendance.user.show')
         ->name('admin.attendance.user.show');
@@ -71,13 +77,37 @@ Route::middleware(['auth'])->group(function () {
         ->middleware('userPermission:attendance.roundplay.create')
         ->name('admin.attendance.roundplay.create');
 
+    Route::post('admin/attendance/roundplay/store', [RoundplayController::class, 'store'])
+        ->middleware('userPermission:attendance.roundplay.create')
+        ->name('admin.attendance.roundplay.store');
+
     Route::get('admin/attendance/roundplay/show/{roundplay}', [RoundplayController::class, 'show'])
         ->middleware('userPermission:attendance.roundplay.show')
         ->name('admin.attendance.roundplay.show');
 
+    Route::post('admin/attendance/roundplay/update/{roundplay}', [RoundplayController::class, 'update'])
+        ->middleware('userPermission:attendance.roundplay.show')
+        ->name('admin.attendance.roundplay.update');
+
+    Route::post('admin/attendance/roundplay/activate/{roundplay}', [RoundplayController::class, 'activate'])
+        ->middleware('userPermission:attendance.roundplay.show')
+        ->name('admin.attendance.roundplay.activate');
+
+    Route::post('admin/attendance/roundplay/delete-answers/{roundplay}', [RoundplayController::class, 'deleteAnswers'])
+        ->middleware('userPermission:attendance.roundplay.show')
+        ->name('admin.attendance.roundplay.delete_answers');
+
+    Route::post('admin/attendance/roundplay/delete-users/{roundplay}', [RoundplayController::class, 'deleteUsers'])
+        ->middleware('userPermission:attendance.roundplay.show')
+        ->name('admin.attendance.roundplay.delete_users');
+
     Route::get('admin/attendance/user_roundplay/{roundplay}', [RoundplayController::class, 'userRoundplay'])
         ->middleware('userPermission:attendance.user_roundplay')
         ->name('admin.attendance.user_roundplay');
+
+    Route::post('admin/attendance/user_roundplay/{roundplay}/toggle', [RoundplayController::class, 'toggleUser'])
+        ->middleware('userPermission:attendance.user_roundplay')
+        ->name('admin.attendance.user_roundplay.toggle');
 
     // cate
     Route::get('admin/attendance/cate/create', [CateController::class, 'create'])
@@ -88,10 +118,22 @@ Route::middleware(['auth'])->group(function () {
         ->middleware('userPermission:attendance.cate.create')
         ->name('admin.attendance.cate.store');
 
+    Route::post('admin/attendance/cate/update/{cate}', [CateController::class, 'update'])
+        ->middleware('userPermission:attendance.question.create')
+        ->name('admin.attendance.cate.update');
+
+    Route::post('admin/attendance/cate/toggle-status/{cate}', [CateController::class, 'toggleStatus'])
+        ->middleware('userPermission:attendance.question.create')
+        ->name('admin.attendance.cate.toggle_status');
+
     // question
     Route::get('admin/attendance/question/create/{cate}', [QuestionController::class, 'create'])
         ->middleware('userPermission:attendance.question.create')
         ->name('admin.attendance.question.create');
+
+    Route::post('admin/attendance/question/store/{cate}', [QuestionController::class, 'store'])
+        ->middleware('userPermission:attendance.question.create')
+        ->name('admin.attendance.question.store');
 
     Route::get('admin/attendance/question/edit/{question}', [QuestionController::class, 'edit'])
         ->middleware('userPermission:attendance.question.edit')

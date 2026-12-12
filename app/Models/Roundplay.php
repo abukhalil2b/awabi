@@ -8,7 +8,7 @@ class Roundplay extends Model
 {
     public $timestamps = false;
     
-    protected $fillable = ['title'];
+    protected $fillable = ['title', 'status'];
 
     public function users()
     {

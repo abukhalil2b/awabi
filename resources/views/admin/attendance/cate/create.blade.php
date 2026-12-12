@@ -13,7 +13,7 @@
             @csrf
             <div class="mt-6">
                 <x-input-label for="title" />
-                <x-text-input class="w-80" name="title" id="title" wire:model.lazy="title" placeholder=" عنوان التصنيف " />
+                <x-text-input class="w-80" name="title" id="title" placeholder=" عنوان التصنيف " required />
                 <x-input-error :messages="$errors->get('title')" class="mt-2" />
             </div>
             <div class="flex w-80 gap-1">

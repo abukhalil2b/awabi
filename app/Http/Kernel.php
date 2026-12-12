@@ -52,7 +52,7 @@ class Kernel extends HttpKernel
      *
      * @var array<string, class-string|string>
      */
-    protected $routeMiddleware = [
+    protected $middlewareAliases = [
         'userPermission' => \App\Http\Middleware\UserPermission::class,
         'attendance' => \App\Http\Middleware\Attendance::class,
         'admin' => \App\Http\Middleware\Admin::class,

@@ -20,11 +20,40 @@ class QuestionController extends Controller
     public function create(Cate $cate)
     {
         $questions = Question::where('cate_id', $cate->id)
-        ->whereNot('status','archive')
-        ->orderby('status','desc')
-        ->get();
+            ->whereNot('status', 'archive')
+            ->orderby('status', 'desc')
+            ->get();
 
         return view('admin.attendance.question.create', compact('cate', 'questions'));
+    }
+
+    public function store(Request $request, Cate $cate)
+    {
+        $fields = $request->validate([
+            'content' => ['required', 'string'],
+            'A' => ['required', 'string'],
+            'B' => ['required', 'string'],
+            'C' => ['required', 'string'],
+            'D' => ['required', 'string'],
+            'ans' => ['required', 'in:A,B,C,D'],
+            'duration' => ['required', 'integer', 'min:1'],
+        ]);
+
+        $question = Question::create([
+            'content' => $fields['content'],
+            'A' => $fields['A'],
+            'B' => $fields['B'],
+            'C' => $fields['C'],
+            'D' => $fields['D'],
+            'ans' => $fields['ans'],
+            'duration' => $fields['duration'],
+            'cate_id' => $cate->id,
+        ]);
+
+        return response()->json([
+            'status' => true,
+            'question' => $question,
+        ]);
     }
 
     public function show(Question $question)

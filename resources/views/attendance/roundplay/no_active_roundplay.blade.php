@@ -8,8 +8,6 @@
 
     <title>مسابقة المثقف الأول</title>
 
-    @livewireStyles
-
     <!-- Scripts -->
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
