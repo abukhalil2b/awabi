@@ -58,14 +58,71 @@ class QuestionController extends Controller
 
     public function show(Question $question)
     {
-        $question->update(['status' => 'open']);
+        // إغلاق أي سؤال آخر ظل مفتوحاً سهواً
+        Question::where('status', 'open')
+            ->where('id', '!=', $question->id)
+            ->update([
+                'status' => 'close',
+                'closes_at' => null,
+                'paused_remaining' => null,
+            ]);
+
+        $duration = max(1, (int) ($question->duration ?: 30));
+
+        $question->update([
+            'status' => 'open',
+            'closes_at' => now()->addSeconds($duration),
+            'paused_remaining' => null,
+        ]);
 
         return view('attendance.question.show', compact('question'));
     }
 
+    public function pause(Request $request, Question $question)
+    {
+        $data = $request->validate([
+            'paused' => ['required', 'boolean'],
+            'remaining' => ['required', 'integer', 'min:0'],
+        ]);
+
+        if ($question->closeIfExpired()) {
+            return response()->json([
+                'status' => 'close',
+                'remaining' => 0,
+            ]);
+        }
+
+        $maxDuration = max(1, (int) ($question->duration ?: 30));
+
+        if ($data['paused']) {
+            $remaining = max(1, min($maxDuration, (int) $data['remaining']));
+            $question->update([
+                'paused_remaining' => $remaining,
+                'closes_at' => null,
+            ]);
+        } else {
+            $remaining = $question->paused_remaining ?: max(1, min($maxDuration, (int) $data['remaining']));
+            $question->update([
+                'closes_at' => now()->addSeconds($remaining),
+                'paused_remaining' => null,
+            ]);
+        }
+
+        return response()->json([
+            'status' => 'open',
+            'paused' => (bool) $data['paused'],
+            'remaining' => $remaining,
+        ]);
+    }
+
     public function close(Question $question)
     {
-        $question->update(['status' => 'close']);
+        $question->update([
+            'status' => 'close',
+            'closes_at' => now(),
+            'paused_remaining' => null,
+        ]);
+
         return response()->json([
             'status' => 'close',
         ]);
@@ -88,6 +145,14 @@ class QuestionController extends Controller
             'status' => 'required'
         ]);
 
+        if ($fields['status'] === 'open') {
+            $fields['closes_at'] = now()->addSeconds(max(1, (int) ($question->duration ?: 30)));
+            $fields['paused_remaining'] = null;
+        } else {
+            $fields['closes_at'] = null;
+            $fields['paused_remaining'] = null;
+        }
+
         $question->update($fields);
 
         return back();
@@ -95,7 +160,11 @@ class QuestionController extends Controller
 
     public function archive(Question $question)
     {
-        $question->update(['status' => 'archive']);
+        $question->update([
+            'status' => 'archive',
+            'closes_at' => null,
+            'paused_remaining' => null,
+        ]);
 
         return back();
     }
@@ -112,7 +181,11 @@ class QuestionController extends Controller
 
     public function restore(Question $question)
     {
-        $question->update(['status' => 'ready']);
+        $question->update([
+            'status' => 'ready',
+            'closes_at' => null,
+            'paused_remaining' => null,
+        ]);
 
         return back()->with('status', 'تمت استعادة السؤال بنجاح');
     }

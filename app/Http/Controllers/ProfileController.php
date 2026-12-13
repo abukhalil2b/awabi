@@ -52,14 +52,23 @@ class ProfileController extends Controller
             return view('attendance.roundplay.no_permission_on_roundplay', compact('user'));
         }
 
-        // Set answer to null and get the open question
+        // Set answer to null and get the open question (if time has not expired)
         $answer = null;
-        $question = Question::where(['status' => 'open'])->first();
+        $question = Question::where('status', 'open')->latest('id')->first();
+        if ($question && $question->closeIfExpired()) {
+            $question = null;
+        }
+
         if ($question) {
             $answer = Answer::where([
                 'app'         => 'attendance',
+                'roundplay_id' => $roundplay->id,
                 'question_id' => $question->id,
-                'user_id'     => $user->id
+                'user_id'     => $user->id,
+            ])->first() ?? Answer::where([
+                'app'         => 'attendance',
+                'question_id' => $question->id,
+                'user_id'     => $user->id,
             ])->first();
         }
 
@@ -68,70 +77,119 @@ class ProfileController extends Controller
 
     public function getOpenQuestion(Request $request)
     {
-        $user = $request->user();
+        $user = $request->user('web');
+        if (!$user) {
+            return response()->json(['success' => false, 'message' => 'غير مصرح.'], 401);
+        }
 
-        $question = Question::where(['status' => 'open'])->first();
+        $question = Question::where('status', 'open')->latest('id')->first();
 
-        if (!$question) {
+        if (!$question || $question->closeIfExpired()) {
             return response()->json([
                 'success' => false,
-                'message' => 'لا توجد أسئلة مفتوحة حالياً.'
+                'expired' => true,
+                'message' => 'انتهى وقت السؤال ولا توجد أسئلة مفتوحة حالياً.',
             ], 404);
         }
 
         $answer = Answer::where([
             'app'         => 'attendance',
             'question_id' => $question->id,
-            'user_id'     => $user->id
+            'user_id'     => $user->id,
         ])->first();
 
         return response()->json([
-            'success'  => true,
-            'question' => $question,
-            'answer'   => $answer
+            'success'           => true,
+            'question'          => $question->only(['id', 'content', 'A', 'B', 'C', 'D', 'duration', 'status']),
+            'answer'            => $answer,
+            'remaining_seconds' => $question->remainingSeconds(),
+            'paused'            => $question->paused_remaining !== null,
         ]);
     }
 
-
     public function sendAnswer(Request $request)
     {
-        $data = $request->validate([
-            'question_id'  => ['required', 'exists:questions,id'],
-            'user_id'      => ['required', 'exists:users,id'],
-            'roundplay_id' => ['required', 'exists:roundplays,id'],
-            'ans'          => ['required', 'string'],
-        ]);
-
-        $question = Question::find($data['question_id']);
-
-        // Early return if question not found (extra safety)
-        if (!$question) {
-            return response()->json(['success' => false, 'message' => 'السؤال غير موجود.'], 404);
+        $user = $request->user('web');
+        if (!$user) {
+            return response()->json(['success' => false, 'message' => 'يرجى تسجيل الدخول أولاً.'], 401);
         }
 
-        $correct = $data['ans'] === $question->ans ? 1 : 0;
+        $data = $request->validate([
+            'question_id'  => ['required', 'integer', 'exists:questions,id'],
+            'roundplay_id' => ['required', 'integer', 'exists:roundplays,id'],
+            'ans'          => ['required', 'string', Rule::in(['A', 'B', 'C', 'D'])],
+        ]);
 
-        // Check user permission in `user_roundplay` table
-        $userRoundplay = DB::table('user_roundplay')
-            ->where([
-                'user_id'      => $data['user_id'],
-                'roundplay_id' => $data['roundplay_id']
-            ])->first();
+        $roundplay = Roundplay::where('id', $data['roundplay_id'])
+            ->where('status', 'active')
+            ->first();
 
-        if (!$userRoundplay) {
+        if (!$roundplay) {
             return response()->json([
                 'success' => false,
-                'message' => 'ليس لديك إذن بالإجابة على هذا السؤال.'
+                'expired' => true,
+                'message' => 'الجولة غير مفعّلة حالياً.',
+            ], 422);
+        }
+
+        $hasPermission = DB::table('user_roundplay')
+            ->where([
+                'user_id'      => $user->id,
+                'roundplay_id' => $roundplay->id,
+            ])->exists();
+
+        if (!$hasPermission) {
+            return response()->json([
+                'success' => false,
+                'message' => 'ليس لديك إذن بالإجابة في هذه الجولة.',
             ], 403);
         }
 
-        // Use a database transaction to ensure data consistency
-        DB::transaction(function () use ($data, $correct, $userRoundplay) {
+        $result = DB::transaction(function () use ($data, $user, $roundplay) {
+            $question = Question::where('id', $data['question_id'])->lockForUpdate()->first();
+
+            if (!$question) {
+                return ['code' => 404, 'body' => ['success' => false, 'message' => 'السؤال غير موجود.']];
+            }
+
+            // منع الإجابة فور انتهاء الوقت أو إغلاق السؤال
+            if ($question->closeIfExpired()) {
+                return [
+                    'code' => 422,
+                    'body' => [
+                        'success' => false,
+                        'expired' => true,
+                        'message' => 'انتهى وقت الإجابة على هذا السؤال.',
+                    ],
+                ];
+            }
+
+            $alreadyAnswered = Answer::where([
+                'app'          => 'attendance',
+                'roundplay_id' => $roundplay->id,
+                'question_id'  => $question->id,
+                'user_id'      => $user->id,
+            ])->exists();
+
+            if ($alreadyAnswered) {
+                return [
+                    'code' => 409,
+                    'body' => [
+                        'success' => false,
+                        'already_answered' => true,
+                        'message' => 'تم حفظ إجابتك على هذا السؤال مسبقاً.',
+                    ],
+                ];
+            }
+
+            $correct = $data['ans'] === $question->ans ? 1 : 0;
+
             Answer::create([
                 'app'          => 'attendance',
-                'roundplay_id' => $data['roundplay_id'],
-                'question_id'  => $data['question_id'],
-                'user_id'      => $data['user_id'],
+                'roundplay_id' => $roundplay->id,
+                'cate_id'      => $question->cate_id,
+                'question_id'  => $question->id,
+                'user_id'      => $user->id,
                 'ans'          => $data['ans'],
                 'correct'      => $correct,
             ]);
@@ -139,19 +197,22 @@ class ProfileController extends Controller
             if ($correct) {
                 DB::table('user_roundplay')
                     ->where([
-                        'user_id'      => $data['user_id'],
-                        'roundplay_id' => $data['roundplay_id']
+                        'user_id'      => $user->id,
+                        'roundplay_id' => $roundplay->id,
                     ])
-                    ->update(['mark' => $userRoundplay->mark + 1]);
+                    ->increment('mark', 1);
             }
+
+            return [
+                'code' => 200,
+                'body' => [
+                    'success' => true,
+                    'message' => 'تم حفظ إجابتك بنجاح.',
+                ],
+            ];
         });
 
-        return response()->json([
-            'success' => true,
-            'message' => $correct
-                ? 'إجابة صحيحة! تم تحديث درجاتك.'
-                : 'إجابة خاطئة! حاول مرة أخرى.'
-        ]);
+        return response()->json($result['body'], $result['code']);
     }
 
     public function editAdminAccount(Request $request)

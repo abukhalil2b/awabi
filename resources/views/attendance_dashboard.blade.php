@@ -58,38 +58,58 @@
                 <div
                     x-data="fastAnswer({
                         url: '{{ route('attendance.sendAnswer') }}',
+                        statusUrl: '{{ route('api.getOpenQuestion') }}',
                         questionId: {{ $question->id }},
-                        userId: {{ auth()->id() }},
-                        roundplayId: {{ $roundplay->id }}
+                        roundplayId: {{ $roundplay->id }},
+                        remainingSeconds: @js($question->remainingSeconds()),
+                        isPaused: @js($question->paused_remaining !== null)
                     })"
-                    class="space-y-9"
+                    x-init="init()"
                 >
-                    <div x-cloak x-show="error" class="bg-rose-100 border border-rose-400 text-rose-800 px-3 py-2 rounded-lg text-center text-xs font-bold" x-text="error"></div>
+                    <div x-cloak x-show="expired" class="space-y-5">
+                        <div class="bg-white rounded-xl border-2 border-rose-400 p-5 text-center space-y-2">
+                            <div class="w-11 h-11 mx-auto rounded-full bg-rose-100 text-rose-700 text-xl font-black flex items-center justify-center">⏱</div>
+                            <div class="text-base font-extrabold text-rose-800">انتهى وقت الإجابة على هذا السؤال</div>
+                            <div class="text-xs text-slate-500">لم يعد بالإمكان إرسال إجابة بعد انتهاء الوقت</div>
+                        </div>
 
-                    @php
-                        $opts = [
-                            'A' => $question->A,
-                            'B' => $question->B,
-                            'C' => $question->C,
-                            'D' => $question->D,
-                        ];
-                    @endphp
-
-                    @foreach ($opts as $key => $text)
                         <button
                             type="button"
-                            @click="send('{{ $key }}')"
-                            x-bind:disabled="submitting"
-                            :class="selected === '{{ $key }}' ? 'bg-indigo-700 text-white border-indigo-700' : 'bg-white text-slate-900 border-slate-300 active:bg-indigo-50'"
-                            class="w-full min-h-[60px] px-3.5 py-3 rounded-xl border-2 flex items-center gap-3 text-right disabled:opacity-70"
+                            onclick="location.reload()"
+                            class="w-full py-3.5 rounded-xl bg-indigo-700 active:bg-indigo-800 text-white font-extrabold text-base"
                         >
-                            <span
-                                :class="selected === '{{ $key }}' ? 'bg-white text-indigo-800' : 'bg-indigo-700 text-white'"
-                                class="shrink-0 w-9 h-9 rounded-lg font-black text-base flex items-center justify-center"
-                            >{{ $key }}</span>
-                            <span class="text-sm sm:text-base font-bold leading-snug">{{ $text }}</span>
+                            اذهب للسؤال التالي
                         </button>
-                    @endforeach
+                    </div>
+
+                    <div x-show="!expired" class="space-y-9">
+                        <div x-cloak x-show="error" class="bg-rose-100 border border-rose-400 text-rose-800 px-3 py-2 rounded-lg text-center text-xs font-bold" x-text="error"></div>
+
+                        @php
+                            $opts = [
+                                'A' => $question->A,
+                                'B' => $question->B,
+                                'C' => $question->C,
+                                'D' => $question->D,
+                            ];
+                        @endphp
+
+                        @foreach ($opts as $key => $text)
+                            <button
+                                type="button"
+                                @click="send('{{ $key }}')"
+                                x-bind:disabled="submitting || expired"
+                                :class="selected === '{{ $key }}' ? 'bg-indigo-700 text-white border-indigo-700' : 'bg-white text-slate-900 border-slate-300 active:bg-indigo-50'"
+                                class="w-full min-h-[60px] px-3.5 py-3 rounded-xl border-2 flex items-center gap-3 text-right disabled:opacity-70"
+                            >
+                                <span
+                                    :class="selected === '{{ $key }}' ? 'bg-white text-indigo-800' : 'bg-indigo-700 text-white'"
+                                    class="shrink-0 w-9 h-9 rounded-lg font-black text-base flex items-center justify-center"
+                                >{{ $key }}</span>
+                                <span class="text-sm sm:text-base font-bold leading-snug">{{ $text }}</span>
+                            </button>
+                        @endforeach
+                    </div>
                 </div>
 
                 <script>
@@ -97,9 +117,54 @@
                         return {
                             submitting: false,
                             selected: null,
+                            expired: false,
                             error: '',
+                            timerId: null,
+                            init() {
+                                if (cfg.remainingSeconds === 0) {
+                                    this.expired = true;
+                                    return;
+                                }
+                                if (cfg.isPaused) {
+                                    this.scheduleCheck(2000);
+                                } else if (cfg.remainingSeconds !== null) {
+                                    this.scheduleCheck(Math.max(300, cfg.remainingSeconds * 1000 + 300));
+                                }
+                            },
+                            scheduleCheck(ms) {
+                                clearTimeout(this.timerId);
+                                this.timerId = setTimeout(() => this.verifyStatus(), ms);
+                            },
+                            async verifyStatus() {
+                                if (this.expired || this.submitting) return;
+                                try {
+                                    const res = await fetch(cfg.statusUrl, {
+                                        headers: { 'Accept': 'application/json' }
+                                    });
+                                    const data = await res.json().catch(() => ({}));
+                                    if (!res.ok || !data.success || !data.question || data.question.id !== cfg.questionId) {
+                                        this.expired = true;
+                                        return;
+                                    }
+                                    if (data.answer) {
+                                        location.reload();
+                                        return;
+                                    }
+                                    if (data.paused) {
+                                        this.scheduleCheck(2000);
+                                    } else if (typeof data.remaining_seconds === 'number') {
+                                        if (data.remaining_seconds <= 0) {
+                                            this.expired = true;
+                                        } else {
+                                            this.scheduleCheck(Math.max(400, data.remaining_seconds * 1000 + 300));
+                                        }
+                                    }
+                                } catch (e) {
+                                    this.scheduleCheck(2000);
+                                }
+                            },
                             async send(choice) {
-                                if (this.submitting) return;
+                                if (this.submitting || this.expired) return;
                                 this.submitting = true;
                                 this.selected = choice;
                                 this.error = '';
@@ -113,18 +178,29 @@
                                         },
                                         body: JSON.stringify({
                                             question_id: cfg.questionId,
-                                            user_id: cfg.userId,
                                             roundplay_id: cfg.roundplayId,
                                             ans: choice
                                         })
                                     });
                                     if (!res.ok) {
                                         const data = await res.json().catch(() => ({}));
+                                        if (data.expired) {
+                                            clearTimeout(this.timerId);
+                                            this.expired = true;
+                                            this.submitting = false;
+                                            this.selected = null;
+                                            return;
+                                        }
+                                        if (data.already_answered) {
+                                            location.reload();
+                                            return;
+                                        }
                                         this.error = data.message || 'تعذر الإرسال، حاول مرة أخرى.';
                                         this.submitting = false;
                                         this.selected = null;
                                         return;
                                     }
+                                    clearTimeout(this.timerId);
                                     location.reload();
                                 } catch (e) {
                                     this.error = 'ضعف في الاتصال، اضغط مرة أخرى لإعادة الإرسال.';

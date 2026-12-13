@@ -4,8 +4,9 @@
     @if ($question->status == 'open')
         <div
             x-data="questionTimer({
-                duration: {{ (int) $question->duration }},
-                closeUrl: '{{ route('attendance.question.close', $question->id) }}'
+                duration: {{ (int) ($question->duration ?: 30) }},
+                closeUrl: '{{ route('attendance.question.close', $question->id) }}',
+                pauseUrl: '{{ route('attendance.question.pause', $question->id) }}'
             })"
             x-init="start()"
             class="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-10 space-y-6"
@@ -23,7 +24,7 @@
 
                     <button
                         type="button"
-                        @click="isPaused = !isPaused"
+                        @click="togglePause()"
                         x-show="!closed"
                         class="px-5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/15 font-bold text-sm transition cursor-pointer"
                         x-text="isPaused ? '▶ تشغيل العد التنازلي' : '⏸ إيقاف العد التنازلي'"
@@ -81,6 +82,31 @@
                     showOptions: false,
                     closed: false,
                     interval: null,
+                    async togglePause() {
+                        if (this.closed) return;
+                        this.isPaused = !this.isPaused;
+                        try {
+                            const res = await fetch(config.pauseUrl, {
+                                method: 'POST',
+                                headers: {
+                                    'Content-Type': 'application/json',
+                                    'Accept': 'application/json',
+                                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
+                                },
+                                body: JSON.stringify({
+                                    paused: this.isPaused,
+                                    remaining: this.remaining
+                                })
+                            });
+                            const data = await res.json().catch(() => ({}));
+                            if (data.status === 'close') {
+                                clearInterval(this.interval);
+                                this.remaining = 0;
+                                this.closed = true;
+                                this.showOptions = true;
+                            }
+                        } catch (e) {}
+                    },
                     start() {
                         this.interval = setInterval(() => {
                             if (this.isPaused || this.closed) return;

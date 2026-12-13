@@ -168,6 +168,10 @@ Route::group(['middleware' => ['auth'], 'prefix' => 'attendance'], function () {
         ->middleware('userPermission:attendance.question.show')
         ->name('attendance.question.show');
 
+    Route::post('question/pause/{question}', [QuestionController::class, 'pause'])
+        ->middleware('userPermission:attendance.question.show')
+        ->name('attendance.question.pause');
+
     Route::get('question/close/{question}', [QuestionController::class, 'close'])
         ->middleware('userPermission:attendance.question.close')
         ->name('attendance.question.close');
@@ -194,12 +198,16 @@ Route::group(['middleware' => ['auth'], 'prefix' => 'attendance'], function () {
 
 
 Route::get('attendance_dashboard', [ProfileController::class, 'attendanceDashboard'])
-    ->middleware('attendance')
+    ->middleware(['auth', 'attendance'])
     ->name('attendance_dashboard');
 
-Route::post('/attendance/send-answer', [ProfileController::class, 'sendAnswer'])->name('attendance.sendAnswer');
+Route::post('/attendance/send-answer', [ProfileController::class, 'sendAnswer'])
+    ->middleware('auth')
+    ->name('attendance.sendAnswer');
 
-Route::get('/api/getOpenQuestion', [ProfileController::class, 'getOpenQuestion'])->name('api.getOpenQuestion');
+Route::get('/api/getOpenQuestion', [ProfileController::class, 'getOpenQuestion'])
+    ->middleware('auth')
+    ->name('api.getOpenQuestion');
 
 
 

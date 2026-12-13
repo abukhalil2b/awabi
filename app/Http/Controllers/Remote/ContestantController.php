@@ -8,6 +8,7 @@ use App\Models\RemoteQuestion;
 use App\Services\RemoteLeaderboard;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 
@@ -80,14 +81,29 @@ class ContestantController extends Controller
         ]);
 
         try {
-            RemoteAnswer::create([
-                'remote_question_id' => $question->id,
-                'remote_contestant_id' => $contestant->id,
-                'choice' => $data['choice'],
-                'response_seconds' => $question->opened_at
-                    ? (int) max(0, $question->opened_at->diffInSeconds(now()))
-                    : 0,
-            ]);
+            $saved = DB::transaction(function () use ($question, $contestant, $data) {
+                $lockedQuestion = RemoteQuestion::whereKey($question->id)->lockForUpdate()->first();
+
+                if (!$lockedQuestion || !$lockedQuestion->isOpen()) {
+                    return false;
+                }
+
+                RemoteAnswer::create([
+                    'remote_question_id' => $lockedQuestion->id,
+                    'remote_contestant_id' => $contestant->id,
+                    'choice' => $data['choice'],
+                    'response_seconds' => $lockedQuestion->opened_at
+                        ? (int) max(0, $lockedQuestion->opened_at->diffInSeconds(now()))
+                        : 0,
+                ]);
+
+                return true;
+            });
+
+            if (!$saved) {
+                return redirect()->route('remote.home')
+                    ->with('error', 'انتهى وقت الإجابة على هذا السؤال.');
+            }
         } catch (QueryException $e) {
             // القيد الفريد يمنع الإجابة مرتين
             return redirect()->route('remote.home')
