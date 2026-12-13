@@ -27,12 +27,12 @@
                     🖨️ طباعة
                 </x-secondary-button>
 
-                <x-secondary-button @click="resetPassword()" x-bind:disabled="loading">
+                <x-secondary-button @click="if (confirm('تغيير كلمات مرور جميع المتسابقين؟')) resetPassword()" x-bind:disabled="loading">
                     تغيير كلمات المرور للجميع
                 </x-secondary-button>
 
-                <x-secondary-button @click="resetName()" x-bind:disabled="loading">
-                    تفريغ الأسماء لمشاركين جدد
+                <x-secondary-button @click="if (confirm('تفريغ أسماء جميع الحسابات؟ ستحتاج لإدخالها مجدداً من الإدارة.')) resetName()" x-bind:disabled="loading">
+                    تفريغ أسماء الحسابات
                 </x-secondary-button>
 
                 <div x-show="loading" x-cloak>
@@ -40,6 +40,36 @@
                 </div>
             </div>
         </div>
+
+        @if (session('status'))
+            <div class="rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 px-4 py-3 text-sm font-bold print:hidden">{{ session('status') }}</div>
+        @endif
+
+        <!-- Create Accounts (admin only) -->
+        <form method="POST" action="{{ route('admin.attendance.user.store') }}" x-data="{ open: {{ $errors->has('names') ? 'true' : 'false' }} }"
+            class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 space-y-3 print:hidden">
+            @csrf
+            <div class="flex items-center justify-between gap-3">
+                <div>
+                    <div class="font-extrabold text-slate-900">إضافة حسابات متسابقين</div>
+                    <div class="text-xs text-slate-500 mt-0.5">التسجيل في المسابقة الحضورية يتم من الإدارة فقط. رقم المستخدم وكلمة المرور يُولّدان تلقائياً.</div>
+                </div>
+                <x-primary-button type="button" x-show="!open" @click="open = true">+ إضافة متسابقين</x-primary-button>
+            </div>
+
+            <div x-cloak x-show="open" class="space-y-3">
+                <div>
+                    <x-input-label for="names" :value="'أسماء المتسابقين (اسم في كل سطر)'" class="mb-1.5 font-bold" />
+                    <textarea id="names" name="names" rows="5" placeholder="محمد بن سالم&#10;فريق النخبة&#10;..."
+                        class="block w-full px-3.5 py-2.5 text-sm text-slate-800 bg-white border border-slate-300 rounded-xl shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500">{{ old('names') }}</textarea>
+                    <x-input-error :messages="$errors->get('names')" class="mt-1.5" />
+                </div>
+                <div class="flex gap-2">
+                    <x-primary-button>إنشاء الحسابات</x-primary-button>
+                    <x-secondary-button type="button" @click="open = false">إلغاء</x-secondary-button>
+                </div>
+            </div>
+        </form>
 
         <!-- Users Grid -->
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 print:block print:space-y-4">

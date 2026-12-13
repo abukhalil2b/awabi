@@ -25,6 +25,14 @@ class RedirectIfAuthenticated
 
         foreach ($guards as $guard) {
 
+            if ($guard === 'contestant') {
+                if (Auth::guard('contestant')->check()) {
+                    return redirect()->route('remote.home');
+                }
+
+                continue;
+            }
+
             if (Auth::guard($guard)->check()) {
 
                 $userApp = $request->user()->app;

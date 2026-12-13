@@ -26,7 +26,7 @@ class AppServiceProvider extends ServiceProvider
     {
 
         Blade::if('hasPermission', function (string $permission) {
-            return auth()->user()->hasPermission($permission);
+            return (bool) auth('web')->user()?->hasPermission($permission);
         });
     }
 }

@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\HomeController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\CateController;
@@ -17,28 +18,8 @@ use Illuminate\Support\Facades\Route;
 |--------------------------------------------------------------------------
 */
 
-Route::get('/', function () {
-
-    if (!auth()->user()) {
-        return redirect()->route('login');
-    }
-
-    $user = auth()->user();
-
-    if ($user->app == 'attendance') {
-        return redirect()->route('attendance_dashboard');
-    }
-
-    if ($user->app == 'attendance-admin') {
-        return redirect()->route('admin.dashboard');
-    }
-
-    if ($user->app == 'super-admin') {
-        return redirect()->route('admin.dashboard');
-    }
-
-    return view('welcome');
-});
+// الصفحة الرئيسية العامة (المسابقتان) — المستخدمون المسجّلون يُوجَّهون للوحاتهم
+Route::get('/', HomeController::class)->name('home');
 
 Route::get('questions_archive', [QuestionController::class, 'archiveIndex'])
     ->middleware(['auth', 'userPermission:questions_archive'])
@@ -73,6 +54,19 @@ Route::middleware(['auth'])->group(function () {
     Route::get('admin/attendance/user/show/{id}', [UserController::class, 'show'])
         ->middleware('userPermission:attendance.user.show')
         ->name('admin.attendance.user.show');
+
+    // إنشاء حسابات المتسابقين الحضوريين — من الإدارة فقط
+    Route::post('admin/attendance/user/store', [UserController::class, 'store'])
+        ->middleware('userPermission:attendance.user.create')
+        ->name('admin.attendance.user.store');
+
+    Route::put('admin/attendance/user/{id}', [UserController::class, 'update'])
+        ->middleware('userPermission:attendance.user.create')
+        ->name('admin.attendance.user.update');
+
+    Route::delete('admin/attendance/user/{id}', [UserController::class, 'destroy'])
+        ->middleware('userPermission:attendance.user.create')
+        ->name('admin.attendance.user.destroy');
 
     // roundplay
     Route::get('admin/attendance/roundplay/create', [RoundplayController::class, 'create'])
@@ -212,6 +206,7 @@ Route::get('/api/getOpenQuestion', [ProfileController::class, 'getOpenQuestion']
 
 
 require __DIR__ . '/auth.php';
+require __DIR__ . '/remote.php';
 
 
 /*

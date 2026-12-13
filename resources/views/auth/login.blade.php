@@ -50,9 +50,11 @@
     </form>
 
     <div class="mt-6 pt-5 border-t border-slate-100 text-center">
-        <span class="text-xs text-slate-500">مشارك جديد؟</span>
-        <a href="{{ route('register') }}" class="text-xs font-bold text-indigo-600 hover:text-indigo-800 mr-1">
-            التسجيل السريع بالاسم
-        </a>
+        <p class="text-xs text-slate-500">حسابات المسابقة الحضورية تُصرف من إدارة المسابقة.</p>
+        <div class="mt-3">
+            <a href="{{ route('remote.login') }}" class="text-xs font-bold text-amber-600 hover:text-amber-800">
+                المشاركة في المسابقة عن بُعد ←
+            </a>
+        </div>
     </div>
 </x-guest-layout>

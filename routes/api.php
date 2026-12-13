@@ -20,21 +20,5 @@ Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
     return $request->user();
 });
 
-Route::middleware('auth:sanctum')->post('/admin/attendance/user/update', function (Request $request) {
-
-    $user = App\Models\User::find($request->user['id']);
-
-    $user->name = $request->user['name'];
-
-    if (isset($request->user['password'])) {
-
-        $user->password = Hash::make($request->user['password']);
-
-        $user->plain_password = $request->user['password'];
-    }
-
-    $user->save();
-
-    return true;
-
-})->name('api.admin.attendance.user.update');
+// ملاحظة: تحديث بيانات المتسابقين نُقل إلى مسار ويب محمي بالصلاحيات
+// (admin.attendance.user.update) — كان المسار السابق هنا متاحاً لأي مستخدم مسجّل.

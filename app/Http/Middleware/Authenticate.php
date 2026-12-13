@@ -12,6 +12,15 @@ class Authenticate extends Middleware
      */
     protected function redirectTo(Request $request): ?string
     {
-        return $request->expectsJson() ? null : route('login');
+        if ($request->expectsJson()) {
+            return null;
+        }
+
+        // صفحات المسابقة عن بُعد لها صفحة دخول مستقلة
+        if ($request->is('remote') || $request->is('remote/*')) {
+            return route('remote.login');
+        }
+
+        return route('login');
     }
 }

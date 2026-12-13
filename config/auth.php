@@ -40,6 +40,12 @@ return [
             'driver' => 'session',
             'provider' => 'users',
         ],
+
+        // متسابقو المسابقة عن بُعد (نظام دخول مستقل)
+        'contestant' => [
+            'driver' => 'session',
+            'provider' => 'remote_contestants',
+        ],
     ],
 
     /*
@@ -63,6 +69,11 @@ return [
         'users' => [
             'driver' => 'eloquent',
             'model' => App\Models\User::class,
+        ],
+
+        'remote_contestants' => [
+            'driver' => 'eloquent',
+            'model' => App\Models\RemoteContestant::class,
         ],
 
         // 'users' => [

@@ -1,44 +1,47 @@
 <x-admin-layout>
-    <div class="max-w-xl mx-auto">
-        <div class="mb-4 flex items-center justify-between">
+    <div class="max-w-xl mx-auto space-y-4">
+        <div class="flex items-center justify-between">
             <h1 class="text-xl font-extrabold text-slate-900">ملف المشارك</h1>
             <a href="{{ route('admin.attendance.user.create') }}" class="text-xs font-bold text-indigo-600 hover:text-indigo-800">← العودة للمشاركين</a>
         </div>
 
-        <div
-            x-data="adminAttendanceUserUpdate"
-            x-init="user = {{ $user }}; updateUrl = '{{ route('api.admin.attendance.user.update') }}'"
-            class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-6 space-y-5"
-        >
-            <div x-cloak x-show="!show" class="flex items-center justify-between">
-                <div>
-                    <div class="text-xs text-slate-500">اسم المشارك</div>
-                    <div class="text-xl font-extrabold text-slate-900 mt-1" x-text="user?.name || 'غير مسمى'"></div>
-                </div>
-                <x-primary-button type="button" @click="show = true">تعديل البيانات</x-primary-button>
+        @if (session('status'))
+            <div class="rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 px-4 py-3 text-sm font-bold">{{ session('status') }}</div>
+        @endif
+
+        <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-6 space-y-5">
+            <div class="flex flex-wrap gap-3 text-sm">
+                <div class="bg-slate-100 px-3 py-1.5 rounded-lg">رقم المستخدم: <span class="font-extrabold text-slate-900">{{ $user->phone }}</span></div>
+                <div class="bg-indigo-50 text-indigo-800 px-3 py-1.5 rounded-lg">كلمة المرور: <span class="font-extrabold">{{ $user->plain_password }}</span></div>
             </div>
 
-            <div x-cloak x-show="show" class="space-y-4">
+            <form method="POST" action="{{ route('admin.attendance.user.update', $user->id) }}" class="space-y-4">
+                @csrf
+                @method('PUT')
+
                 <div>
-                    <x-input-label :value="'الاسم'" class="mb-1.5 font-bold" />
-                    <x-text-input x-model="user.name" placeholder="اسم المشارك" />
+                    <x-input-label for="name" :value="'الاسم'" class="mb-1.5 font-bold" />
+                    <x-text-input id="name" name="name" :value="old('name', $user->name)" placeholder="اسم المشارك" required />
+                    <x-input-error :messages="$errors->get('name')" class="mt-1.5" />
                 </div>
 
                 <div>
-                    <x-input-label :value="'كلمة المرور الجديدة (اختياري)'" class="mb-1.5 font-bold" />
-                    <x-text-input x-model="user.password" placeholder="اتركها فارغة إن لم ترغب بتغييرها" />
+                    <x-input-label for="password" :value="'كلمة المرور الجديدة (اختياري)'" class="mb-1.5 font-bold" />
+                    <x-text-input id="password" name="password" placeholder="اتركها فارغة إن لم ترغب بتغييرها" autocomplete="off" />
+                    <x-input-error :messages="$errors->get('password')" class="mt-1.5" />
                 </div>
 
-                <div class="flex items-center gap-3 pt-2">
-                    <div x-show="loading" class="loader w-8 h-8"></div>
-                    <x-primary-button type="button" x-show="!loading" @click="update" class="flex-1">
-                        حفظ التحديث
-                    </x-primary-button>
-                    <x-secondary-button type="button" x-show="!loading" @click="show = false">
-                        إلغاء
-                    </x-secondary-button>
-                </div>
-            </div>
+                <x-primary-button class="w-full">حفظ التحديث</x-primary-button>
+            </form>
+
+            <form method="POST" action="{{ route('admin.attendance.user.destroy', $user->id) }}" class="pt-4 border-t border-slate-100"
+                onsubmit="return confirm('حذف هذا الحساب نهائياً؟ لن يتمكن المتسابق من الدخول بعدها.')">
+                @csrf
+                @method('DELETE')
+                <button type="submit" class="w-full px-4 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-sm font-bold">
+                    حذف الحساب
+                </button>
+            </form>
         </div>
     </div>
 </x-admin-layout>
