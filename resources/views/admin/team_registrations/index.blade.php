@@ -47,6 +47,25 @@
             </div>
         @endif
 
+        <!-- Admin-Controlled Public Announcement -->
+        <form action="{{ route('admin.team_registrations.announcement') }}" method="POST" class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 space-y-3">
+            @csrf
+            <div class="flex items-center justify-between gap-2">
+                <label for="announcement" class="text-sm font-extrabold text-slate-900">نص الإعلان الظاهر في صفحة التسجيل (/join)</label>
+                <span class="text-xs text-slate-400">اتركه فارغاً لإخفاء الإعلان</span>
+            </div>
+            <textarea
+                id="announcement"
+                name="announcement"
+                rows="3"
+                placeholder="اكتب هنا نص الإعلان الذي ترغب بنشره للجمهور في صفحة التسجيل..."
+                class="block w-full px-3.5 py-2.5 text-sm text-slate-800 bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500"
+            >{{ $announcement }}</textarea>
+            <div class="flex justify-end">
+                <x-primary-button type="submit">حفظ نص الإعلان</x-primary-button>
+            </div>
+        </form>
+
         @if($registrations->isEmpty())
             <div class="bg-white rounded-3xl border border-slate-200 p-12 text-center space-y-2">
                 <div class="text-4xl">📋</div>

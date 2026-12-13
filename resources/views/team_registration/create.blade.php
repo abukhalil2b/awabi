@@ -5,24 +5,21 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>التسجيل في مسابقة المثقف الأول الحضورية</title>
+    <title>التسجيل في مسابقة المثقف الأول</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 
 <body class="min-h-screen bg-slate-100 text-slate-900 py-8 px-4">
     <div class="max-w-2xl mx-auto space-y-6" x-data="{ showPolicy: false }">
-        <!-- Announcement Header -->
+        <!-- Header -->
         <div class="rounded-3xl bg-slate-900 text-white p-6 sm:p-8 text-center shadow-lg">
-            <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-white/10 border border-white/15 mb-4 p-2">
+            <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-white/10 border border-white/15 mb-3 p-2">
                 <x-application-logo class="w-12 h-12 object-contain" />
             </div>
-            <div class="inline-block px-3 py-1 rounded-full bg-amber-400 text-slate-950 text-xs font-extrabold mb-3">
-                إعلان بدء استقبال طلبات المشاركة
-            </div>
-            <h1 class="text-2xl sm:text-3xl font-black">مسابقة المثقف الأول الحضورية</h1>
-            <p class="text-sm text-slate-300 mt-2 leading-relaxed">
-                ندعو الراغبين في المشاركة الحضورية لتسجيل فرقهم. يتكوّن كل فريق من <span class="text-amber-300 font-bold">رئيس الفريق</span> برفقة <span class="text-amber-300 font-bold">عضوين أو ثلاثة أعضاء</span> للتنافس المباشر داخل القاعة.
-            </p>
+            <h1 class="text-2xl sm:text-3xl font-black">مسابقة المثقف الأول</h1>
+            @if (!empty($announcement))
+                <div class="mt-4 text-sm text-slate-200 leading-relaxed whitespace-pre-line bg-white/5 border border-white/10 rounded-2xl p-4 text-right">{{ $announcement }}</div>
+            @endif
         </div>
 
         @if ($confirmedTeam)
@@ -104,23 +101,23 @@
                 </div>
 
                 <div>
-                    <h2 class="text-lg font-extrabold text-slate-900 pb-2 border-b border-slate-100">أسماء أعضاء الفريق (2 إلى 3 أعضاء)</h2>
+                    <h2 class="text-lg font-extrabold text-slate-900 pb-2 border-b border-slate-100">أسماء أعضاء الفريق</h2>
                     <div class="space-y-4 mt-4">
                         <div>
-                            <x-input-label for="member_1" :value="'اسم العضو الأول *'" class="mb-1.5 font-bold text-slate-700" />
+                            <x-input-label for="member_1" :value="'العضو الأول *'" class="mb-1.5 font-bold text-slate-700" />
                             <x-text-input id="member_1" name="member_1" type="text" :value="old('member_1')" placeholder="اسم العضو الأول" required />
                             <x-input-error :messages="$errors->get('member_1')" class="mt-1.5" />
                         </div>
 
                         <div>
-                            <x-input-label for="member_2" :value="'اسم العضو الثاني *'" class="mb-1.5 font-bold text-slate-700" />
+                            <x-input-label for="member_2" :value="'العضو الثاني *'" class="mb-1.5 font-bold text-slate-700" />
                             <x-text-input id="member_2" name="member_2" type="text" :value="old('member_2')" placeholder="اسم العضو الثاني" required />
                             <x-input-error :messages="$errors->get('member_2')" class="mt-1.5" />
                         </div>
 
                         <div>
-                            <x-input-label for="member_3" :value="'اسم العضو الثالث (اختياري)'" class="mb-1.5 font-bold text-slate-700" />
-                            <x-text-input id="member_3" name="member_3" type="text" :value="old('member_3')" placeholder="اسم العضو الثالث إن وجد" />
+                            <x-input-label for="member_3" :value="'العضو الثالث'" class="mb-1.5 font-bold text-slate-700" />
+                            <x-text-input id="member_3" name="member_3" type="text" :value="old('member_3')" placeholder="اسم العضو الثالث" />
                             <x-input-error :messages="$errors->get('member_3')" class="mt-1.5" />
                         </div>
                     </div>
@@ -136,7 +133,7 @@
                     </div>
 
                     <div x-cloak x-show="showPolicy" class="text-xs text-slate-600 leading-relaxed space-y-2 pt-2 border-t border-slate-200">
-                        <p><strong>1. البيانات المجموعة:</strong> نجمع فقط اسم رئيس الفريق، رقم هاتفه، عمره، وأسماء أعضاء الفريق (2 إلى 3 أعضاء).</p>
+                        <p><strong>1. البيانات المجموعة:</strong> نجمع فقط اسم رئيس الفريق، رقم هاتفه، عمره، وأسماء أعضاء الفريق.</p>
                         <p><strong>2. الغرض من الجمع:</strong> تُستخدم هذه البيانات حصرياً لتنظيم مسابقة «المثقف الأول» الحضورية، إعداد قرعة المواجهات، والتواصل مع رئيس الفريق بخصوص مواعيد وتعليمات المسابقة.</p>
                         <p><strong>3. السرية والحماية:</strong> تُحفظ البيانات في قاعدة بيانات مؤمّنة واتصال مشفّر (HTTPS)، ولا يُسمح بالوصول إليها إلا لإدارة المسابقة، ولا تُشارك أو تُنشر أو تُباع لأي جهة خارجية.</p>
                         <p><strong>4. مدة الاحتفاظ والحذف:</strong> يُحتفظ بالبيانات طوال فترة إقامة المسابقة، وتُحذف بعد انتهائها أو فور طلب صاحب البيانات.</p>
@@ -153,7 +150,7 @@
                             class="mt-0.5 w-5 h-5 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 shrink-0"
                         >
                         <span class="text-xs sm:text-sm font-semibold text-slate-700 leading-relaxed">
-                            أوافق على شروط المسابقة الحضورية و<button type="button" @click="showPolicy = true" class="text-indigo-600 underline font-bold">سياسة جمع وحفظ البيانات</button>، وأقرّ بموافقة جميع أعضاء الفريق على تسجيل بياناتهم لغرض المشاركة.
+                            أوافق على شروط المسابقة و<button type="button" @click="showPolicy = true" class="text-indigo-600 underline font-bold">سياسة جمع وحفظ البيانات</button>، وأقرّ بموافقة جميع أعضاء الفريق على تسجيل بياناتهم لغرض المشاركة.
                         </span>
                     </label>
                     <x-input-error :messages="$errors->get('agreed_terms')" class="mt-1" />

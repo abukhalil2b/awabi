@@ -225,6 +225,7 @@ Route::post('join', [TeamRegistrationController::class, 'store'])->name('team.re
 
 Route::middleware(['auth'])->group(function () {
     Route::get('admin/team-registrations', [TeamRegistrationController::class, 'adminIndex'])->name('admin.team_registrations.index');
+    Route::post('admin/team-registrations/announcement', [TeamRegistrationController::class, 'updateAnnouncement'])->name('admin.team_registrations.announcement');
     Route::delete('admin/team-registrations/{teamRegistration}', [TeamRegistrationController::class, 'destroy'])->name('admin.team_registrations.destroy');
 
     Route::get('admin/role/index', [PermissionController::class, 'roleIndex'])->name('admin.role.index');

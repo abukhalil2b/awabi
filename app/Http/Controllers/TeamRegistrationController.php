@@ -7,6 +7,17 @@ use Illuminate\Http\Request;
 
 class TeamRegistrationController extends Controller
 {
+    private function announcementPath(): string
+    {
+        return storage_path('app/join_announcement.txt');
+    }
+
+    private function getAnnouncement(): string
+    {
+        $path = $this->announcementPath();
+        return file_exists($path) ? trim((string) file_get_contents($path)) : '';
+    }
+
     public function create(Request $request)
     {
         $confirmedTeam = null;
@@ -14,7 +25,9 @@ class TeamRegistrationController extends Controller
             $confirmedTeam = TeamRegistration::find($request->session()->get('registered_team_id'));
         }
 
-        return view('team_registration.create', compact('confirmedTeam'));
+        $announcement = $this->getAnnouncement();
+
+        return view('team_registration.create', compact('confirmedTeam', 'announcement'));
     }
 
     public function store(Request $request)
@@ -62,8 +75,21 @@ class TeamRegistrationController extends Controller
         }
 
         $registrations = TeamRegistration::latest('id')->get();
+        $announcement = $this->getAnnouncement();
 
-        return view('admin.team_registrations.index', compact('registrations'));
+        return view('admin.team_registrations.index', compact('registrations', 'announcement'));
+    }
+
+    public function updateAnnouncement(Request $request)
+    {
+        if (!in_array($request->user()->app, ['super-admin', 'attendance-admin']) && $request->user()->id !== 1) {
+            abort(403);
+        }
+
+        $text = trim((string) $request->input('announcement', ''));
+        file_put_contents($this->announcementPath(), $text);
+
+        return back()->with('status', 'تم حفظ نص الإعلان بنجاح.');
     }
 
     public function destroy(Request $request, TeamRegistration $teamRegistration)
