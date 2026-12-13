@@ -6,6 +6,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>التسجيل في مسابقة المثقف الأول</title>
+    @include('layouts._meta_og', [
+        'ogTitle' => 'التسجيل في مسابقة المثقف الأول',
+        'ogDescription' => 'سجّل فريقك الآن للمشاركة في مسابقة المثقف الأول الحضورية'
+    ])
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 
