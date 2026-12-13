@@ -43,10 +43,14 @@
 
 /* ================= لمسات شهر رمضان المبارك ================= */
 .ramadan-pattern-dark {
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%23fbbf24' stroke-opacity='0.065' stroke-width='1'%3E%3Cpolygon points='32,4 39,25 60,32 39,39 32,60 25,39 4,32 25,25'/%3E%3Cpolygon points='32,14 45,19 50,32 45,45 32,50 19,45 14,32 19,19'/%3E%3Ccircle cx='32' cy='32' r='4'/%3E%3C/g%3E%3C/svg%3E");
+    background-color: #020617;
+    background-image:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%23fbbf24' stroke-opacity='0.075' stroke-width='1'%3E%3Cpolygon points='32,4 39,25 60,32 39,39 32,60 25,39 4,32 25,25'/%3E%3Cpolygon points='32,14 45,19 50,32 45,45 32,50 19,45 14,32 19,19'/%3E%3Ccircle cx='32' cy='32' r='4'/%3E%3C/g%3E%3C/svg%3E"),
+        linear-gradient(135deg, #020617 0%, #1e1b4b 52%, #0f172a 100%);
 }
 
 .ramadan-pattern-light {
+    background-color: #f1f5f9;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%23d97706' stroke-opacity='0.055' stroke-width='1'%3E%3Cpolygon points='32,4 39,25 60,32 39,39 32,60 25,39 4,32 25,25'/%3E%3Cpolygon points='32,14 45,19 50,32 45,45 32,50 19,45 14,32 19,19'/%3E%3Ccircle cx='32' cy='32' r='4'/%3E%3C/g%3E%3C/svg%3E");
 }
 

@@ -10,7 +10,7 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 
-<body class="relative overflow-x-hidden min-h-screen bg-gradient-to-br from-slate-950 via-indigo-950 to-slate-900 ramadan-pattern-dark flex flex-col justify-center items-center px-4 py-8">
+<body class="relative overflow-x-hidden min-h-screen bg-slate-950 ramadan-pattern-dark flex flex-col justify-center items-center px-4 py-8">
     <x-ramadan-ornaments />
 
     <div class="relative z-20 w-full max-w-md">
@@ -27,8 +27,8 @@
             {{ $slot }}
         </div>
 
-        <p class="text-center text-xs text-slate-400 mt-6 space-y-1">
-            <span class="block text-amber-300/80 font-bold">🌙 تقبّل الله طاعاتكم</span>
+        <p class="text-center text-xs text-slate-300 mt-6 space-y-1">
+            <span class="block text-amber-300 font-bold">🌙 تقبّل الله طاعاتكم</span>
             <span class="block">© {{ date('Y') }} مسابقة المثقف الأول — جميع الحقوق محفوظة</span>
         </p>
     </div>

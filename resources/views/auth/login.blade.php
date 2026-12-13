@@ -3,15 +3,15 @@
 
     <div class="mb-6">
         <h2 class="text-xl font-bold text-slate-900">تسجيل الدخول</h2>
-        <p class="text-xs text-slate-500 mt-1">أدخل رقم المستخدم وكلمة المرور للمتابعة</p>
+        <p class="text-xs text-slate-500 mt-1">أدخل رقم أو اسم المستخدم وكلمة المرور للمتابعة</p>
     </div>
 
     <form method="POST" action="{{ route('login') }}" x-data="{ showPassword: false }" class="space-y-5">
         @csrf
 
         <div>
-            <x-input-label for="phone" :value="'رقم المستخدم'" class="text-slate-700 font-semibold mb-1.5" />
-            <x-text-input id="phone" type="number" name="phone" :value="old('phone')" placeholder="أدخل رقم المستخدم" required autofocus />
+            <x-input-label for="phone" :value="'رقم أو اسم المستخدم'" class="text-slate-700 font-semibold mb-1.5" />
+            <x-text-input id="phone" type="text" name="phone" :value="old('phone')" placeholder="أدخل رقم أو اسم المستخدم" required autofocus autocomplete="username" />
             <x-input-error :messages="$errors->get('phone')" class="mt-1.5" />
         </div>
 

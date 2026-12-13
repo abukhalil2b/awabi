@@ -12,7 +12,7 @@
     <title>مسابقة المثقف الأول</title>
 </head>
 
-<body class="relative overflow-x-hidden min-h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-indigo-950 ramadan-pattern-dark text-white selection:bg-amber-400 selection:text-slate-950">
+<body class="relative overflow-x-hidden min-h-screen bg-slate-950 ramadan-pattern-dark text-white selection:bg-amber-400 selection:text-slate-950">
     <div class="h-0.5 ramadan-gold-line"></div>
     <x-ramadan-ornaments opacity="opacity-70" />
 

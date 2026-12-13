@@ -218,6 +218,11 @@ require __DIR__ . '/remote.php';
 Route::get('join', [TeamRegistrationController::class, 'create'])->name('team.register.create');
 Route::post('join', [TeamRegistrationController::class, 'store'])->name('team.register.store');
 
+Route::middleware(['auth:web', 'admin'])->group(function () {
+    Route::get('admin/account', [ProfileController::class, 'editAdminAccount'])->name('admin.account.edit');
+    Route::put('admin/account', [ProfileController::class, 'updateAdminAccount'])->name('admin.account.update');
+});
+
 Route::middleware(['auth'])->group(function () {
     Route::get('admin/team-registrations', [TeamRegistrationController::class, 'adminIndex'])->name('admin.team_registrations.index');
     Route::post('admin/team-registrations/announcement', [TeamRegistrationController::class, 'updateAnnouncement'])->name('admin.team_registrations.announcement');

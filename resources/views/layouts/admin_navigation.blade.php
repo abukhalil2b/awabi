@@ -20,12 +20,12 @@
 
     <div class="flex items-center gap-3">
         <x-ramadan-badge text="رمضان مبارك" theme="light" class="hidden md:inline-flex" />
-        <div class="hidden sm:flex items-center gap-2.5 bg-slate-100/80 px-3 py-1.5 rounded-full border border-slate-200/70">
+        <a href="{{ route('admin.account.edit') }}" title="تغيير بيانات دخول الحساب" class="hidden sm:flex items-center gap-2.5 bg-slate-100/80 hover:bg-indigo-50 px-3 py-1.5 rounded-full border border-slate-200/70 transition">
             <div class="w-7 h-7 rounded-full bg-indigo-600 text-white text-xs font-bold flex items-center justify-center">
                 {{ mb_substr(Auth::user()->name ?? 'إ', 0, 1) }}
             </div>
             <span class="text-xs font-bold text-slate-700">{{ Auth::user()->name }}</span>
-        </div>
+        </a>
 
         <form method="POST" action="{{ route('logout') }}" class="sm:hidden">
             @csrf

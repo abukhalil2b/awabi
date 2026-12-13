@@ -16,7 +16,7 @@
 <body class="min-h-screen bg-slate-100 ramadan-pattern-light text-slate-900 py-8 px-4">
     <div class="max-w-2xl mx-auto space-y-6" x-data="{ showPolicy: false }">
         <!-- Header -->
-        <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-950 via-indigo-950 to-slate-900 ramadan-pattern-dark border border-amber-400/30 text-white p-6 sm:p-8 text-center shadow-lg">
+        <div class="relative overflow-hidden rounded-3xl bg-slate-950 ramadan-pattern-dark border border-amber-400/30 text-white p-6 sm:p-8 text-center shadow-lg">
             <x-ramadan-ornaments :compact="true" />
             <div class="relative z-20">
                 <div class="mb-2">

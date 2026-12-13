@@ -9,6 +9,8 @@ use App\Models\Roundplay;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\Rule;
 
 class ProfileController extends Controller
 {
@@ -152,6 +154,43 @@ class ProfileController extends Controller
         ]);
     }
 
+    public function editAdminAccount(Request $request)
+    {
+        return view('admin.account', [
+            'user' => $request->user('web'),
+        ]);
+    }
 
+    public function updateAdminAccount(Request $request)
+    {
+        $user = $request->user('web');
 
+        $data = $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'phone' => ['required', 'string', 'max:100', Rule::unique('users', 'phone')->ignore($user->id)],
+            'current_password' => ['required', 'current_password:web'],
+            'password' => ['nullable', 'confirmed', 'min:6', 'max:100'],
+        ], [
+            'name.required' => 'يرجى إدخال الاسم.',
+            'phone.required' => 'يرجى إدخال رقم أو اسم المستخدم للدخول.',
+            'phone.unique' => 'رقم أو اسم المستخدم مستخدم مسبقاً في حساب آخر.',
+            'current_password.required' => 'يرجى إدخال كلمة المرور الحالية لتأكيد التعديل.',
+            'current_password.current_password' => 'كلمة المرور الحالية غير صحيحة.',
+            'password.confirmed' => 'تأكيد كلمة المرور الجديدة غير مطابق.',
+            'password.min' => 'كلمة المرور الجديدة يجب ألا تقل عن 6 أحرف أو أرقام.',
+        ]);
+
+        $user->name = trim($data['name']);
+        $user->phone = trim($data['phone']);
+
+        if (filled($data['password'] ?? null)) {
+            $user->password = Hash::make($data['password']);
+            $user->plain_password = '';
+        }
+
+        $user->save();
+
+        return redirect()->route('admin.account.edit')
+            ->with('status', 'تم تحديث بيانات الدخول لحساب الإدارة بنجاح.');
+    }
 }

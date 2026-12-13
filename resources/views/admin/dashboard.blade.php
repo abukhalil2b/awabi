@@ -1,7 +1,7 @@
 <x-admin-layout>
     <div class="space-y-6">
         <!-- Welcome Banner -->
-        <div class="relative overflow-hidden rounded-3xl bg-gradient-to-l from-indigo-950 via-slate-900 to-indigo-950 ramadan-pattern-dark text-white p-6 sm:p-8 shadow-lg border border-amber-400/30 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div class="relative overflow-hidden rounded-3xl bg-indigo-950 ramadan-pattern-dark text-white p-6 sm:p-8 shadow-lg border border-amber-400/30 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
             <svg aria-hidden="true" class="pointer-events-none absolute -left-4 -bottom-4 w-32 h-32 text-amber-300/10" viewBox="0 0 24 24" fill="currentColor">
                 <path d="M21 12.79A9 9 0 1111.21 3a7 7 0 109.79 9.79z"/>
             </svg>
