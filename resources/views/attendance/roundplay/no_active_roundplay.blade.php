@@ -9,7 +9,7 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 
-<body class="min-h-screen bg-gradient-to-br from-slate-950 via-indigo-950 to-slate-900 flex justify-center items-center px-4">
+<body class="min-h-screen bg-slate-100 flex justify-center items-center px-4">
     <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl p-8 text-center space-y-5">
         <div class="text-5xl">⏸️</div>
         <h1 class="text-2xl font-extrabold text-slate-900">لا توجد جولة مفعّلة حالياً</h1>

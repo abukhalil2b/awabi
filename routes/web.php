@@ -6,6 +6,7 @@ use App\Http\Controllers\CateController;
 use App\Http\Controllers\QuestionController;
 use App\Http\Controllers\AnswerController;
 use App\Http\Controllers\RoundplayController;
+use App\Http\Controllers\TeamRegistrationController;
 use App\Http\Controllers\PermissionController;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
@@ -219,8 +220,13 @@ require __DIR__ . '/auth.php';
 |--------------------------------------------------------------------------
 */
 
+Route::get('join', [TeamRegistrationController::class, 'create'])->name('team.register.create');
+Route::post('join', [TeamRegistrationController::class, 'store'])->name('team.register.store');
+
 Route::middleware(['auth'])->group(function () {
-   
+    Route::get('admin/team-registrations', [TeamRegistrationController::class, 'adminIndex'])->name('admin.team_registrations.index');
+    Route::delete('admin/team-registrations/{teamRegistration}', [TeamRegistrationController::class, 'destroy'])->name('admin.team_registrations.destroy');
+
     Route::get('admin/role/index', [PermissionController::class, 'roleIndex'])->name('admin.role.index');
 
     Route::get('admin/role_permission/{role}', [PermissionController::class, 'rolePermission'])->name('admin.role_permission');

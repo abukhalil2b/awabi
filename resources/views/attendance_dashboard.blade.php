@@ -3,167 +3,151 @@
 
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>مسابقة المثقف الأول</title>
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 
-<body class="min-h-screen bg-slate-100 text-slate-800 pb-24">
-    <!-- Top Participant Bar -->
-    <header class="sticky top-0 z-20 bg-slate-900 text-white px-4 py-3.5 shadow-md">
-        <div class="max-w-xl mx-auto flex items-center justify-between gap-3">
-            <div class="flex items-center gap-2.5 min-w-0">
-                <div class="w-9 h-9 rounded-xl bg-amber-400 text-slate-950 font-black flex items-center justify-center shrink-0">
-                    {{ mb_substr(Auth::user()->name ?? 'م', 0, 1) }}
-                </div>
-                <div class="min-w-0">
-                    <div class="font-bold text-sm truncate">{{ Auth::user()->name }}</div>
-                    <div class="text-[11px] text-amber-300 truncate">{{ $roundplay->title }}</div>
-                </div>
-            </div>
-
-            <form method="POST" action="{{ route('logout') }}">
-                @csrf
-                <button type="submit" class="px-3 py-1.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 text-rose-200 text-xs font-bold transition">
-                    تسجيل الخروج
-                </button>
-            </form>
-        </div>
+<body class="h-[100dvh] max-h-[100dvh] overflow-hidden bg-slate-100 text-slate-900 flex flex-col select-none">
+    <!-- Lightweight Flat Header -->
+    <header class="shrink-0 bg-slate-900 text-white px-4 py-2.5 flex items-center justify-between gap-2">
+        <div class="font-bold text-sm truncate">{{ Auth::user()->name }}</div>
+        <form method="POST" action="{{ route('logout') }}" class="shrink-0">
+            @csrf
+            <button type="submit" class="px-3 py-1 rounded-lg bg-rose-600 text-white text-xs font-bold">
+                خروج
+            </button>
+        </form>
     </header>
 
-    <!-- Main Content -->
-    <main class="max-w-xl mx-auto px-4 pt-5 space-y-5">
+    <!-- Main Full-Viewport Container (No Scroll) -->
+    <main class="flex-1 min-h-0 flex flex-col max-w-xl w-full mx-auto px-3 py-3 gap-3">
         @if (isset($question))
-            <!-- Question Card -->
-            <div class="rounded-3xl bg-gradient-to-l from-indigo-900 to-slate-900 text-white p-6 shadow-lg text-center">
-                <div class="text-xs font-bold text-amber-300 mb-2">السؤال الحالي</div>
-                <h1 class="text-xl sm:text-2xl font-extrabold leading-relaxed">{{ $question->content }}</h1>
+            <!-- Question Box (Flat Solid Color) -->
+            <div class="shrink-0 rounded-2xl bg-indigo-900 text-white px-4 py-3 text-center">
+                <div class="text-base sm:text-lg font-extrabold leading-snug line-clamp-3">
+                    {{ $question->content }}
+                </div>
             </div>
 
             @if (isset($answer))
-                <!-- Already Answered Card -->
-                <div class="bg-white rounded-3xl border border-emerald-200 shadow-sm p-6 text-center space-y-3">
-                    <div class="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-700 text-2xl font-black">
-                        ✓
-                    </div>
-                    <div class="text-sm font-bold text-slate-500">تم إرسال إجابتك بنجاح</div>
-                    <div class="inline-flex items-center gap-3 px-5 py-3 rounded-2xl bg-indigo-50 border border-indigo-200">
-                        <span class="w-9 h-9 rounded-xl bg-indigo-600 text-white font-black flex items-center justify-center">{{ $answer->ans }}</span>
-                        <span class="text-lg font-extrabold text-slate-900">{{ $question->{$answer->ans} ?? '' }}</span>
+                <!-- Already Answered -->
+                <div class="flex-1 min-h-0 flex flex-col justify-center items-center bg-white rounded-2xl border-2 border-emerald-500 p-5 text-center gap-3">
+                    <div class="w-12 h-12 rounded-full bg-emerald-600 text-white text-2xl font-black flex items-center justify-center">✓</div>
+                    <div class="text-sm font-bold text-slate-600">تم حفظ إجابتك</div>
+                    <div class="flex items-center gap-3 px-4 py-2.5 rounded-xl bg-slate-100 border border-slate-300">
+                        <span class="w-9 h-9 rounded-lg bg-indigo-700 text-white font-black text-lg flex items-center justify-center">{{ $answer->ans }}</span>
+                        <span class="text-base font-extrabold text-slate-900">{{ $question->{$answer->ans} ?? '' }}</span>
                     </div>
                 </div>
 
-                <div class="fixed inset-x-0 bottom-0 p-4 bg-white/90 backdrop-blur border-t border-slate-200">
-                    <div class="max-w-xl mx-auto">
-                        <button class="w-full py-4 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-base shadow-lg transition" onclick="location.reload()">
-                            تحديث / الانتقال للسؤال التالي
-                        </button>
-                    </div>
-                </div>
+                <button
+                    type="button"
+                    onclick="location.reload()"
+                    class="shrink-0 w-full py-4 rounded-2xl bg-indigo-700 active:bg-indigo-800 text-white font-extrabold text-lg"
+                >
+                    اذهب للسؤال التالي
+                </button>
             @else
-                <!-- Answer Options -->
-                <div x-data="sendAnswer()" x-init="fetchQuestion()" x-cloak class="space-y-3">
-                    <div x-show="loading" class="flex flex-col justify-center items-center py-16 gap-3">
-                        <div class="loader"></div>
-                        <span class="text-xs font-semibold text-slate-500">جاري التحميل...</span>
-                    </div>
+                <!-- Direct Instant Answer Buttons (Zero Extra Fetch on Load, Evenly Spaced, No Scroll) -->
+                <div
+                    x-data="fastAnswer({
+                        url: '{{ route('attendance.sendAnswer') }}',
+                        questionId: {{ $question->id }},
+                        userId: {{ auth()->id() }},
+                        roundplayId: {{ $roundplay->id }}
+                    })"
+                    class="flex-1 min-h-0 flex flex-col gap-3"
+                >
+                    <div x-cloak x-show="error" class="shrink-0 bg-rose-100 border border-rose-400 text-rose-800 px-3 py-2 rounded-xl text-center text-xs font-bold" x-text="error"></div>
 
-                    <div x-show="message" class="bg-rose-50 border border-rose-200 text-rose-700 p-4 rounded-2xl text-center text-sm font-bold">
-                        <span x-text="message"></span>
-                    </div>
+                    @php
+                        $opts = [
+                            'A' => $question->A,
+                            'B' => $question->B,
+                            'C' => $question->C,
+                            'D' => $question->D,
+                        ];
+                    @endphp
 
-                    <div x-show="!loading" class="space-y-3">
-                        <template x-for="option in options" :key="option.key">
-                            <button
-                                type="button"
-                                @click="submitAnswer(option.key)"
-                                class="w-full text-right p-4 rounded-2xl bg-white hover:bg-indigo-50 active:scale-[0.99] border-2 border-slate-200 hover:border-indigo-500 shadow-sm flex items-center gap-4 transition cursor-pointer"
-                            >
-                                <span class="shrink-0 w-11 h-11 rounded-xl bg-indigo-600 text-white font-black text-lg flex items-center justify-center" x-text="option.key"></span>
-                                <span class="text-base sm:text-lg font-bold text-slate-900 leading-snug" x-text="option.text"></span>
-                            </button>
-                        </template>
-                    </div>
+                    @foreach ($opts as $key => $text)
+                        <button
+                            type="button"
+                            @click="send('{{ $key }}')"
+                            x-bind:disabled="submitting"
+                            :class="selected === '{{ $key }}' ? 'bg-indigo-700 text-white border-indigo-700' : 'bg-white text-slate-900 border-slate-300 active:bg-indigo-50'"
+                            class="flex-1 min-h-0 w-full px-4 py-2 rounded-2xl border-2 flex items-center gap-3.5 text-right disabled:opacity-70"
+                        >
+                            <span
+                                :class="selected === '{{ $key }}' ? 'bg-white text-indigo-800' : 'bg-indigo-700 text-white'"
+                                class="shrink-0 w-10 h-10 rounded-xl font-black text-lg flex items-center justify-center"
+                            >{{ $key }}</span>
+                            <span class="text-base sm:text-lg font-bold leading-tight line-clamp-2">{{ $text }}</span>
+                        </button>
+                    @endforeach
                 </div>
+
+                <script>
+                    function fastAnswer(cfg) {
+                        return {
+                            submitting: false,
+                            selected: null,
+                            error: '',
+                            async send(choice) {
+                                if (this.submitting) return;
+                                this.submitting = true;
+                                this.selected = choice;
+                                this.error = '';
+                                try {
+                                    const res = await fetch(cfg.url, {
+                                        method: 'POST',
+                                        headers: {
+                                            'Content-Type': 'application/json',
+                                            'Accept': 'application/json',
+                                            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
+                                        },
+                                        body: JSON.stringify({
+                                            question_id: cfg.questionId,
+                                            user_id: cfg.userId,
+                                            roundplay_id: cfg.roundplayId,
+                                            ans: choice
+                                        })
+                                    });
+                                    if (!res.ok) {
+                                        const data = await res.json().catch(() => ({}));
+                                        this.error = data.message || 'تعذر الإرسال، حاول مرة أخرى.';
+                                        this.submitting = false;
+                                        this.selected = null;
+                                        return;
+                                    }
+                                    location.reload();
+                                } catch (e) {
+                                    this.error = 'ضعف في الاتصال، اضغط مرة أخرى لإعادة الإرسال.';
+                                    this.submitting = false;
+                                    this.selected = null;
+                                }
+                            }
+                        };
+                    }
+                </script>
             @endif
         @else
-            <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-10 text-center space-y-3 mt-6">
-                <div class="text-4xl">⏳</div>
-                <h2 class="text-lg font-extrabold text-slate-900">بانتظار عرض السؤال التالي</h2>
-                <p class="text-xs text-slate-500">اضغط على الزر بالأسفل فور عرض السؤال على الشاشة</p>
+            <div class="flex-1 flex flex-col justify-center items-center bg-white rounded-2xl border border-slate-300 p-6 text-center gap-2">
+                <div class="text-lg font-extrabold text-slate-900">بانتظار السؤال التالي</div>
+                <div class="text-xs text-slate-500">اضغط الزر بالأسفل فور عرض السؤال</div>
             </div>
 
-            <div class="fixed inset-x-0 bottom-0 p-4 bg-white/90 backdrop-blur border-t border-slate-200">
-                <div class="max-w-xl mx-auto">
-                    <button class="w-full py-4 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-base shadow-lg transition" onclick="location.reload()">
-                        اذهب للسؤال
-                    </button>
-                </div>
-            </div>
+            <button
+                type="button"
+                onclick="location.reload()"
+                class="shrink-0 w-full py-4 rounded-2xl bg-indigo-700 active:bg-indigo-800 text-white font-extrabold text-lg"
+            >
+                اذهب للسؤال
+            </button>
         @endif
     </main>
-
-    <script>
-        function sendAnswer() {
-            return {
-                loading: true,
-                question: null,
-                options: [],
-                message: null,
-                fetchQuestion() {
-                    fetch('/api/getOpenQuestion')
-                        .then(response => response.json())
-                        .then(data => {
-                            if (data.success) {
-                                this.question = data.question;
-                                this.options = [
-                                    { key: 'A', text: data.question.A || '' },
-                                    { key: 'B', text: data.question.B || '' },
-                                    { key: 'C', text: data.question.C || '' },
-                                    { key: 'D', text: data.question.D || '' }
-                                ];
-                            } else {
-                                this.message = data.message;
-                            }
-                        })
-                        .catch(() => {
-                            this.message = 'حدث خطأ أثناء تحميل السؤال.';
-                        })
-                        .finally(() => {
-                            this.loading = false;
-                        });
-                },
-                submitAnswer(selectedOption) {
-                    this.loading = true;
-                    const data = {
-                        _token: document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
-                        question_id: this.question?.id,
-                        user_id: "{{ auth()->id() }}",
-                        roundplay_id: "{{ $roundplay->id }}",
-                        ans: selectedOption
-                    };
-                    fetch("{{ route('attendance.sendAnswer') }}", {
-                        method: 'POST',
-                        headers: {
-                            'Content-Type': 'application/json',
-                            'Accept': 'application/json'
-                        },
-                        body: JSON.stringify(data)
-                    })
-                    .then(response => response.json())
-                    .then(() => location.reload())
-                    .catch(() => {
-                        this.message = 'حدث خطأ أثناء إرسال الإجابة.';
-                    })
-                    .finally(() => {
-                        this.loading = false;
-                    });
-                }
-            };
-        }
-    </script>
 </body>
 
 </html>
