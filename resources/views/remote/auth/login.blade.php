@@ -10,7 +10,7 @@
 
             <div>
                 <x-input-label for="phone" :value="'رقم الهاتف'" class="mb-1.5 font-bold text-slate-700" />
-                <x-text-input id="phone" name="phone" type="tel" inputmode="numeric" dir="ltr" class="text-right" :value="old('phone')" placeholder="9XXXXXXX" required autofocus autocomplete="tel" />
+                <x-text-input id="phone" name="phone" type="text" dir="ltr" class="text-right" :value="old('phone')" placeholder="9XXXXXXX" required autofocus autocomplete="username" />
                 <x-input-error :messages="$errors->get('phone')" class="mt-1.5" />
             </div>
 

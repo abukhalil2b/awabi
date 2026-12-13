@@ -26,6 +26,18 @@ class LoginRequest extends FormRequest
      *
      * @return array
      */
+    protected function prepareForValidation(): void
+    {
+        if ($this->has('phone')) {
+            $this->merge([
+                'phone' => trim(strtr((string) $this->input('phone'), [
+                    '٠' => '0', '١' => '1', '٢' => '2', '٣' => '3', '٤' => '4',
+                    '٥' => '5', '٦' => '6', '٧' => '7', '٨' => '8', '٩' => '9',
+                ])),
+            ]);
+        }
+    }
+
     public function rules()
     {
         return [

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Remote;
 use App\Http\Controllers\Controller;
 use App\Models\RemoteContestant;
 use App\Models\State;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
@@ -66,9 +67,14 @@ class AuthController extends Controller
 
     public function login(Request $request)
     {
-        $request->merge(['phone' => RemoteContestant::normalizePhone($request->input('phone'))]);
+        $rawInput = trim(strtr((string) $request->input('phone'), [
+            '٠' => '0', '١' => '1', '٢' => '2', '٣' => '3', '٤' => '4',
+            '٥' => '5', '٦' => '6', '٧' => '7', '٨' => '8', '٩' => '9',
+        ]));
 
-        $credentials = $request->validate([
+        $request->merge(['phone' => $rawInput]);
+
+        $data = $request->validate([
             'phone' => ['required', 'string'],
             'password' => ['required', 'string'],
         ], [
@@ -76,15 +82,34 @@ class AuthController extends Controller
             'password.required' => 'يرجى إدخال كلمة المرور.',
         ]);
 
-        if (!Auth::guard('contestant')->attempt($credentials, true)) {
-            throw ValidationException::withMessages([
-                'phone' => 'رقم الهاتف أو كلمة المرور غير صحيحة.',
-            ]);
+        $normalizedPhone = RemoteContestant::normalizePhone($data['phone']);
+
+        if ($normalizedPhone !== '' && Auth::guard('contestant')->attempt([
+            'phone' => $normalizedPhone,
+            'password' => $data['password'],
+        ], true)) {
+            $request->session()->regenerate();
+
+            return redirect()->intended(route('remote.home'));
         }
 
-        $request->session()->regenerate();
+        // إن أدخل المشرف بيانات حساب الإدارة في هذه الصفحة، وجّهه مباشرة للوحة الإدارة
+        $isAdminAccount = User::whereIn('app', ['super-admin', 'attendance-admin'])
+            ->where('phone', $rawInput)
+            ->exists();
 
-        return redirect()->intended(route('remote.home'));
+        if ($isAdminAccount && Auth::guard('web')->attempt([
+            'phone' => $rawInput,
+            'password' => $data['password'],
+        ], true)) {
+            $request->session()->regenerate();
+
+            return redirect()->route('admin.dashboard');
+        }
+
+        throw ValidationException::withMessages([
+            'phone' => 'رقم الهاتف أو كلمة المرور غير صحيحة.',
+        ]);
     }
 
     public function logout(Request $request)
