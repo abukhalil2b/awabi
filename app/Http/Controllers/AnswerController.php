@@ -17,7 +17,9 @@ class AnswerController extends Controller
             abort(403, 'roundplay is missing or disabled');
         }
 
-        $answers =  Answer::where(['question_id' => $question->id, 'roundplay_id' => $roundplay->id])->get();
+        $answers = Answer::with('participant')
+            ->where(['question_id' => $question->id, 'roundplay_id' => $roundplay->id])
+            ->get();
 
         return view('attendance.question.answer.index', compact('answers', 'question'));
     }

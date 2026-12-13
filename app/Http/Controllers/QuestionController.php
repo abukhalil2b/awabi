@@ -130,19 +130,22 @@ class QuestionController extends Controller
 
     public function edit(Question $question)
     {
-        return view('admin.attendance.question.edit', compact('question'));
+        $cates = Cate::where('app', 'attendance')->get();
+
+        return view('admin.attendance.question.edit', compact('question', 'cates'));
     }
 
     public function update(Request $request, Question $question)
     {
         $fields = $request->validate([
-            'content' => 'required',
-            'A' => 'required',
-            'B' => 'required',
-            'C' => 'required',
-            'D' => 'required',
-            'ans' => 'required',
-            'status' => 'required'
+            'content' => ['required', 'string'],
+            'A' => ['required', 'string'],
+            'B' => ['required', 'string'],
+            'C' => ['required', 'string'],
+            'D' => ['required', 'string'],
+            'ans' => ['required', 'in:A,B,C,D'],
+            'status' => ['required', 'in:close,open,ready,archive'],
+            'cate_id' => ['nullable', 'integer', 'exists:cates,id'],
         ]);
 
         if ($fields['status'] === 'open') {
