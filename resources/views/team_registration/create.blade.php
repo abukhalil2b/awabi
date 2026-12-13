@@ -13,17 +13,23 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 
-<body class="min-h-screen bg-slate-100 text-slate-900 py-8 px-4">
+<body class="min-h-screen bg-slate-100 ramadan-pattern-light text-slate-900 py-8 px-4">
     <div class="max-w-2xl mx-auto space-y-6" x-data="{ showPolicy: false }">
         <!-- Header -->
-        <div class="rounded-3xl bg-slate-900 text-white p-6 sm:p-8 text-center shadow-lg">
-            <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-white/10 border border-white/15 mb-3 p-2">
-                <x-application-logo class="w-12 h-12 object-contain" />
+        <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-950 via-indigo-950 to-slate-900 ramadan-pattern-dark border border-amber-400/30 text-white p-6 sm:p-8 text-center shadow-lg">
+            <x-ramadan-ornaments :compact="true" />
+            <div class="relative z-20">
+                <div class="mb-2">
+                    <x-ramadan-badge text="رمضان مبارك • الموسم الرمضاني" />
+                </div>
+                <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-amber-400/10 border border-amber-400/30 mb-3 p-2">
+                    <x-application-logo class="w-12 h-12 object-contain" />
+                </div>
+                <h1 class="text-2xl sm:text-3xl font-black">مسابقة المثقف الأول</h1>
+                @if (!empty($announcement))
+                    <div class="mt-4 text-sm text-slate-200 leading-relaxed whitespace-pre-line bg-white/5 border border-amber-400/20 rounded-2xl p-4 text-right">{{ $announcement }}</div>
+                @endif
             </div>
-            <h1 class="text-2xl sm:text-3xl font-black">مسابقة المثقف الأول</h1>
-            @if (!empty($announcement))
-                <div class="mt-4 text-sm text-slate-200 leading-relaxed whitespace-pre-line bg-white/5 border border-white/10 rounded-2xl p-4 text-right">{{ $announcement }}</div>
-            @endif
         </div>
 
         @if ($confirmedTeam)
@@ -166,8 +172,9 @@
             </form>
         @endif
 
-        <p class="text-center text-xs text-slate-400">
-            © {{ date('Y') }} مسابقة المثقف الأول — جميع الحقوق محفوظة
+        <p class="text-center text-xs text-slate-400 space-y-1">
+            <span class="block text-amber-700/80 font-bold">🌙 رمضان مبارك — تقبّل الله طاعاتكم</span>
+            <span class="block">© {{ date('Y') }} مسابقة المثقف الأول — جميع الحقوق محفوظة</span>
         </p>
     </div>
 </body>

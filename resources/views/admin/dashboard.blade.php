@@ -1,13 +1,16 @@
 <x-admin-layout>
     <div class="space-y-6">
         <!-- Welcome Banner -->
-        <div class="rounded-3xl bg-gradient-to-l from-indigo-900 via-slate-900 to-indigo-950 text-white p-6 sm:p-8 shadow-lg border border-indigo-800/40 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-            <div>
+        <div class="relative overflow-hidden rounded-3xl bg-gradient-to-l from-indigo-950 via-slate-900 to-indigo-950 ramadan-pattern-dark text-white p-6 sm:p-8 shadow-lg border border-amber-400/30 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+            <svg aria-hidden="true" class="pointer-events-none absolute -left-4 -bottom-4 w-32 h-32 text-amber-300/10" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M21 12.79A9 9 0 1111.21 3a7 7 0 109.79 9.79z"/>
+            </svg>
+            <div class="relative">
                 <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-400/15 border border-amber-400/30 text-amber-300 text-xs font-bold mb-3">
-                    لوحة التحكم الرئيسية
+                    🌙 رمضان مبارك • لوحة التحكم الرئيسية
                 </div>
                 <h1 class="text-2xl sm:text-3xl font-extrabold">مرحباً، {{ $user->name }}</h1>
-                <p class="text-sm text-indigo-200/80 mt-1">إدارة مسابقة المثقف الأول — التصنيفات، الأسئلة، الجولات، والمشاركين</p>
+                <p class="text-sm text-indigo-200/80 mt-1">إدارة مسابقة المثقف الأول الرمضانية — التصنيفات، الأسئلة، الجولات، والمشاركين</p>
             </div>
 
             @hasPermission('attendance.cate.index')

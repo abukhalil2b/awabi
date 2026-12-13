@@ -19,10 +19,10 @@
     </style>
 </head>
 
-<body class="min-h-screen bg-slate-50 text-slate-800" x-data="{ mobileMenuOpen: false }">
+<body class="min-h-screen bg-slate-50 ramadan-pattern-light text-slate-800" x-data="{ mobileMenuOpen: false }">
     <div class="min-h-screen flex">
         <!-- Desktop Sidebar -->
-        <aside class="hidden lg:flex lg:flex-col lg:w-64 lg:shrink-0 bg-slate-900 text-slate-100 border-l border-slate-800 print_hidden print:hidden">
+        <aside class="hidden lg:flex lg:flex-col lg:w-64 lg:shrink-0 bg-slate-900 ramadan-pattern-dark text-slate-100 border-l border-amber-500/20 print_hidden print:hidden">
             @include('layouts._admin_aside')
         </aside>
 
@@ -45,7 +45,7 @@
             x-transition:leave="transition ease-in duration-150"
             x-transition:leave-start="translate-x-0"
             x-transition:leave-end="translate-x-full"
-            class="fixed inset-y-0 right-0 w-72 bg-slate-900 text-slate-100 z-50 flex flex-col shadow-2xl lg:hidden print:hidden"
+            class="fixed inset-y-0 right-0 w-72 bg-slate-900 ramadan-pattern-dark text-slate-100 z-50 flex flex-col shadow-2xl lg:hidden print:hidden"
         >
             @include('layouts._admin_aside')
         </aside>
@@ -59,7 +59,7 @@
             </main>
 
             <footer class="py-4 px-6 text-center text-xs text-slate-400 border-t border-slate-200/70 print_hidden print:hidden">
-                © {{ date('Y') }} مسابقة المثقف الأول — جميع الحقوق محفوظة
+                🌙 رمضان مبارك • © {{ date('Y') }} مسابقة المثقف الأول — جميع الحقوق محفوظة
             </footer>
         </div>
     </div>

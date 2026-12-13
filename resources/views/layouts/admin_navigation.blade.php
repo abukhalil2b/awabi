@@ -1,4 +1,4 @@
-<header class="sticky top-0 z-30 h-16 bg-white/90 backdrop-blur border-b border-slate-200/80 px-4 sm:px-6 flex items-center justify-between print:hidden print_hidden">
+<header class="sticky top-0 z-30 h-16 bg-white/90 backdrop-blur border-b border-amber-300/60 px-4 sm:px-6 flex items-center justify-between print:hidden print_hidden">
     <div class="flex items-center gap-3">
         <!-- Mobile Drawer Button -->
         <button
@@ -19,6 +19,7 @@
     </div>
 
     <div class="flex items-center gap-3">
+        <x-ramadan-badge text="رمضان مبارك" theme="light" class="hidden md:inline-flex" />
         <div class="hidden sm:flex items-center gap-2.5 bg-slate-100/80 px-3 py-1.5 rounded-full border border-slate-200/70">
             <div class="w-7 h-7 rounded-full bg-indigo-600 text-white text-xs font-bold flex items-center justify-center">
                 {{ mb_substr(Auth::user()->name ?? 'إ', 0, 1) }}

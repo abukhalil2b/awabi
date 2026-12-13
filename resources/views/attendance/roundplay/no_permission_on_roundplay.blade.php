@@ -9,9 +9,10 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 
-<body class="min-h-screen bg-slate-100 flex justify-center items-center px-4">
-    <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl p-8 text-center space-y-5">
-        <div class="text-4xl">🎫</div>
+<body class="min-h-screen bg-slate-100 ramadan-pattern-light flex justify-center items-center px-4">
+    <div class="w-full max-w-md bg-white rounded-3xl border border-amber-300/60 shadow-2xl p-8 text-center space-y-5">
+        <div><x-ramadan-badge text="رمضان مبارك" theme="light" /></div>
+        <div class="text-4xl">🏮</div>
         <h1 class="text-xl font-extrabold text-slate-900">لم يتم تفعيل مشاركتك في الجولة الحالية بعد</h1>
 
         <div class="bg-slate-50 rounded-2xl border border-slate-200 p-4 text-right space-y-2 text-sm">

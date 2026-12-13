@@ -22,16 +22,19 @@
     </style>
 </head>
 
-<body class="bg-slate-950 text-slate-100 overflow-x-hidden">
+<body class="bg-slate-950 text-slate-100 overflow-x-hidden ramadan-pattern-dark">
 
     {{-- ================= NAV ================= --}}
     <header class="absolute inset-x-0 top-0 z-30">
         <div class="max-w-6xl mx-auto px-4 sm:px-6 h-20 flex items-center justify-between">
             <a href="{{ route('home') }}" class="flex items-center gap-3">
-                <span class="w-11 h-11 rounded-2xl bg-white/10 border border-white/15 p-1.5 flex items-center justify-center">
+                <span class="w-11 h-11 rounded-2xl bg-amber-400/10 border border-amber-400/30 p-1.5 flex items-center justify-center shadow-sm shadow-amber-500/10">
                     <x-application-logo class="w-8 h-8 object-contain" />
                 </span>
-                <span class="font-black text-lg">المثقف الأول</span>
+                <div>
+                    <span class="block font-black text-lg leading-tight">المثقف الأول</span>
+                    <span class="block text-[11px] font-bold text-amber-300">🌙 رمضان مبارك</span>
+                </div>
             </a>
             <nav class="hidden md:flex items-center gap-7 text-sm font-semibold text-slate-300">
                 <a href="#try" class="hover:text-white">جرّب سؤالاً</a>
@@ -49,6 +52,7 @@
 
     {{-- ================= HERO ================= --}}
     <section class="relative overflow-hidden min-h-screen flex items-center pt-24 pb-16 grid-bg">
+        <x-ramadan-ornaments />
         <div class="absolute -top-32 -right-32 w-[28rem] h-[28rem] rounded-full bg-indigo-600/30 blur-3xl drift"></div>
         <div class="absolute bottom-0 -left-40 w-[30rem] h-[30rem] rounded-full bg-amber-500/20 blur-3xl drift" style="animation-delay:-7s"></div>
 
@@ -62,17 +66,20 @@
 
         <div class="relative max-w-6xl mx-auto px-4 sm:px-6 grid lg:grid-cols-2 gap-12 items-center w-full">
             <div class="space-y-7 text-center lg:text-right">
-                @if ($openQuestion)
-                    <a href="{{ $contestant ? route('remote.home') : route('remote.register') }}"
-                        class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 text-xs font-bold">
-                        <span class="relative flex w-2.5 h-2.5"><span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span><span class="relative inline-flex rounded-full w-2.5 h-2.5 bg-emerald-400"></span></span>
-                        سؤال اليوم متاح الآن — أجب قبل الإغلاق
-                    </a>
-                @else
-                    <span class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-400/10 border border-amber-400/30 text-amber-300 text-xs font-bold">
-                        ✦ سؤال ثقافي جديد كل صباح
-                    </span>
-                @endif
+                <div class="flex flex-wrap items-center justify-center lg:justify-start gap-2">
+                    <x-ramadan-badge text="رمضان مبارك • الليالي الثقافية" />
+                    @if ($openQuestion)
+                        <a href="{{ $contestant ? route('remote.home') : route('remote.register') }}"
+                            class="inline-flex items-center gap-2 px-4 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 text-xs font-bold">
+                            <span class="relative flex w-2.5 h-2.5"><span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span><span class="relative inline-flex rounded-full w-2.5 h-2.5 bg-emerald-400"></span></span>
+                            سؤال اليوم متاح الآن — أجب قبل الإغلاق
+                        </a>
+                    @else
+                        <span class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/5 border border-white/15 text-slate-200 text-xs font-bold">
+                            ✦ سؤال ثقافي جديد كل يوم
+                        </span>
+                    @endif
+                </div>
 
                 <h1 class="text-4xl sm:text-5xl lg:text-6xl font-black leading-[1.25]">
                     اختبر ثقافتك…
@@ -80,7 +87,8 @@
                 </h1>
 
                 <p class="text-base sm:text-lg text-slate-300 leading-relaxed max-w-xl mx-auto lg:mx-0">
-                    مسابقة ثقافية عُمانية بنسختين: <strong class="text-white">عن بُعد</strong> بسؤال يومي يجيب عنه الجميع من أي مكان،
+                    أجواء شهر رمضان المبارك تجمعنا على المعرفة والتنافس الشريف بنسختين:
+                    <strong class="text-white">عن بُعد</strong> بسؤال يومي يجيب عنه الجميع من أي مكان،
                     و<strong class="text-white">حضورية</strong> تتنافس فيها الفرق وجهاً لوجه على المسرح.
                 </p>
 
@@ -245,16 +253,17 @@
     <section id="how" class="bg-slate-900/50 border-y border-white/10">
         <div class="max-w-6xl mx-auto px-4 sm:px-6 py-20">
             <div class="text-center max-w-2xl mx-auto mb-12">
-                <h2 class="text-3xl sm:text-4xl font-black">يومك في المسابقة عن بُعد</h2>
-                <p class="text-slate-400 mt-3">دقيقة واحدة يومياً تكفي لتبقى في المنافسة.</p>
+                <x-ramadan-badge text="أجواء رمضانية يومية" class="mb-3" />
+                <h2 class="text-3xl sm:text-4xl font-black">يومك الرمضاني في المسابقة عن بُعد</h2>
+                <p class="text-slate-400 mt-3">دقيقة واحدة في يومك الرمضاني تكفي لتبقى في صدارة المنافسة.</p>
             </div>
 
             <ol class="relative grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
                 @foreach ([
-                    ['🌅', 'صباحاً', 'يُرسل سؤال اليوم', 'تفتح الإدارة سؤالاً ثقافياً جديداً لجميع المتسابقين.'],
-                    ['✍️', 'طوال اليوم', 'أجب مرة واحدة', 'اختر إجابتك وأرسلها — الأسرع يتقدّم عند تساوي النقاط.'],
-                    ['🌙', 'نهاية اليوم', 'تُعلن النتيجة', 'يُغلق السؤال، وتظهر الإجابة الصحيحة ومعلومة إثرائية.'],
-                    ['🏆', 'نهاية الشهر', 'يُتوَّج الفائزون', 'أصحاب أعلى مجموع نقاط يفوزون بجوائز المسابقة.'],
+                    ['🌅', 'بداية اليوم', 'يُرسل سؤال اليوم', 'تفتح الإدارة سؤالاً ثقافياً جديداً لجميع المتسابقين.'],
+                    ['🏮', 'طوال اليوم', 'أجب مرة واحدة', 'اختر إجابتك في الوقت الأنسب لك — الأسرع يتقدّم عند تساوي النقاط.'],
+                    ['🌙', 'أمسية اليوم', 'تُعلن النتيجة', 'يُغلق السؤال، وتظهر الإجابة الصحيحة ومعلومة إثرائية.'],
+                    ['🏆', 'ختام الشهر', 'يُتوَّج الفائزون', 'أصحاب أعلى مجموع نقاط يفوزون بجوائز المسابقة.'],
                 ] as $i => [$icon, $time, $title, $desc])
                     <li class="relative rounded-3xl bg-slate-950/60 border border-white/10 p-6 hover:border-amber-400/40 transition">
                         <div class="flex items-center justify-between">
@@ -310,7 +319,8 @@
         </div>
     </section>
 
-    <footer class="border-t border-white/10 py-8 text-center text-xs text-slate-500 space-y-2">
+    <footer class="border-t border-amber-400/15 py-8 text-center text-xs text-slate-500 space-y-2">
+        <div class="text-amber-300/90 font-bold">🌙 رمضان مبارك — تقبّل الله صيامكم وطاعاتكم</div>
         <div class="flex justify-center gap-4">
             <a href="{{ route('remote.login') }}" class="hover:text-slate-300">دخول المسابقة عن بُعد</a>
             <a href="{{ route('login') }}" class="hover:text-slate-300">دخول الحضورية والإدارة</a>

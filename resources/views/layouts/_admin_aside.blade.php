@@ -1,13 +1,13 @@
 <div class="flex flex-col h-full">
     <!-- Brand -->
-    <div class="h-16 px-5 flex items-center justify-between border-b border-slate-800">
+    <div class="h-16 px-5 flex items-center justify-between border-b border-amber-400/20">
         <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-3">
-            <div class="w-9 h-9 rounded-xl bg-amber-500/15 border border-amber-400/30 flex items-center justify-center p-1">
+            <div class="w-9 h-9 rounded-xl bg-amber-500/15 border border-amber-400/35 flex items-center justify-center p-1">
                 <x-application-logo class="w-7 h-7 object-contain" />
             </div>
             <div>
                 <div class="font-extrabold text-sm text-white leading-tight">المثقف الأول</div>
-                <div class="text-[11px] text-amber-400/90 font-medium">لوحة إدارة المسابقة</div>
+                <div class="text-[11px] text-amber-300 font-semibold">🌙 لوحة الإدارة الرمضانية</div>
             </div>
         </a>
         <button @click="mobileMenuOpen = false" class="lg:hidden text-slate-400 hover:text-white p-1">

@@ -11,10 +11,13 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 
-<body class="min-h-screen bg-slate-100 text-slate-900 select-none">
-    <!-- Compact Flat Header -->
-    <header class="h-11 bg-slate-900 text-white px-4 flex items-center justify-between gap-2">
-        <div class="font-bold text-xs sm:text-sm truncate">{{ Auth::user()->name }}</div>
+<body class="min-h-screen bg-slate-100 ramadan-pattern-light text-slate-900 select-none">
+    <!-- Compact Flat Header (Zero-Scroll Preserved + Ramadan Accent) -->
+    <header class="h-11 bg-slate-900 ramadan-pattern-dark border-b border-amber-400/40 text-white px-4 flex items-center justify-between gap-2">
+        <div class="font-bold text-xs sm:text-sm truncate flex items-center gap-1.5">
+            <span class="text-amber-300" aria-hidden="true">🌙</span>
+            <span class="truncate">{{ Auth::user()->name }}</span>
+        </div>
         <form method="POST" action="{{ route('logout') }}" class="shrink-0">
             @csrf
             <button type="submit" class="px-2.5 py-1 rounded-lg bg-rose-600 text-white text-xs font-bold">
@@ -27,7 +30,7 @@
     <main class="max-w-lg w-full mx-auto px-3 py-3 space-y-5">
         @if (isset($question))
             <!-- Question Box -->
-            <div class="rounded-xl bg-indigo-900 text-white px-4 py-3 text-center">
+            <div class="rounded-xl bg-indigo-950 ramadan-pattern-dark border border-amber-400/35 text-white px-4 py-3 text-center">
                 <div class="text-base font-extrabold leading-snug">
                     {{ $question->content }}
                 </div>

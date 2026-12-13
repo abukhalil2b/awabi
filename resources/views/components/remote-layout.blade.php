@@ -14,16 +14,17 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 
-<body class="min-h-screen bg-slate-100 text-slate-900">
-    <header class="bg-slate-900 text-white">
-        <div class="{{ $narrow ? 'max-w-md' : 'max-w-3xl' }} mx-auto px-4 py-4 flex items-center justify-between gap-3">
+<body class="min-h-screen bg-slate-100 ramadan-pattern-light text-slate-900">
+    <header class="relative overflow-hidden bg-gradient-to-l from-slate-950 via-indigo-950 to-slate-900 ramadan-pattern-dark text-white border-b border-amber-400/30">
+        <div class="h-0.5 ramadan-gold-line"></div>
+        <div class="{{ $narrow ? 'max-w-md' : 'max-w-3xl' }} relative z-10 mx-auto px-4 py-4 flex items-center justify-between gap-3">
             <a href="{{ route('remote.home') }}" class="flex items-center gap-3">
-                <span class="inline-flex items-center justify-center w-11 h-11 rounded-2xl bg-white/10 border border-white/15 p-1.5">
+                <span class="inline-flex items-center justify-center w-11 h-11 rounded-2xl bg-amber-400/10 border border-amber-400/30 p-1.5">
                     <x-application-logo class="w-8 h-8 object-contain" />
                 </span>
                 <span>
                     <span class="block font-black text-base leading-tight">مسابقة المثقف الأول</span>
-                    <span class="block text-[11px] text-amber-300 font-bold">المسابقة عن بُعد — سؤال كل يوم</span>
+                    <span class="block text-[11px] text-amber-300 font-bold">🌙 رمضان مبارك — المسابقة عن بُعد</span>
                 </span>
             </a>
 
@@ -57,8 +58,9 @@
 
         {{ $slot }}
 
-        <p class="text-center text-xs text-slate-400 pt-4">
-            © {{ date('Y') }} مسابقة المثقف الأول — جميع الحقوق محفوظة
+        <p class="text-center text-xs text-slate-400 pt-4 space-y-1">
+            <span class="block text-amber-700/80 font-bold">🌙 رمضان مبارك — تقبّل الله طاعاتكم</span>
+            <span class="block">© {{ date('Y') }} مسابقة المثقف الأول — جميع الحقوق محفوظة</span>
         </p>
     </main>
 </body>

@@ -40,3 +40,41 @@
 .active {
     @apply border-emerald-500 bg-emerald-50 text-emerald-800 font-bold ring-2 ring-emerald-200;
 }
+
+/* ================= لمسات شهر رمضان المبارك ================= */
+.ramadan-pattern-dark {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%23fbbf24' stroke-opacity='0.065' stroke-width='1'%3E%3Cpolygon points='32,4 39,25 60,32 39,39 32,60 25,39 4,32 25,25'/%3E%3Cpolygon points='32,14 45,19 50,32 45,45 32,50 19,45 14,32 19,19'/%3E%3Ccircle cx='32' cy='32' r='4'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+.ramadan-pattern-light {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%23d97706' stroke-opacity='0.055' stroke-width='1'%3E%3Cpolygon points='32,4 39,25 60,32 39,39 32,60 25,39 4,32 25,25'/%3E%3Cpolygon points='32,14 45,19 50,32 45,45 32,50 19,45 14,32 19,19'/%3E%3Ccircle cx='32' cy='32' r='4'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+@keyframes ramadanSway {
+    0%, 100% { transform: rotate(-2.5deg); }
+    50% { transform: rotate(2.5deg); }
+}
+
+@keyframes ramadanTwinkle {
+    0%, 100% { opacity: 0.3; transform: scale(0.92); }
+    50% { opacity: 1; transform: scale(1.08); }
+}
+
+.ramadan-sway {
+    transform-origin: top center;
+    animation: ramadanSway 5s ease-in-out infinite;
+}
+
+.ramadan-sway-slow {
+    transform-origin: top center;
+    animation: ramadanSway 6.5s ease-in-out infinite;
+    animation-delay: -2.2s;
+}
+
+.ramadan-twinkle {
+    animation: ramadanTwinkle 3.6s ease-in-out infinite;
+}
+
+.ramadan-gold-line {
+    background: linear-gradient(90deg, transparent 0%, rgba(251, 191, 36, 0.55) 50%, transparent 100%);
+}
