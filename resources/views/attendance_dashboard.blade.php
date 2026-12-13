@@ -22,8 +22,8 @@
         </form>
     </header>
 
-    <!-- Compact Mobile Container (All 4 Options Fit Comfortably Without Scroll) -->
-    <main class="max-w-lg w-full mx-auto px-3 py-3 space-y-3">
+    <!-- Compact Mobile Container (All 4 Options Fit Without Scroll + Wide 36px Safe Spacing) -->
+    <main class="max-w-lg w-full mx-auto px-3 py-3 space-y-5">
         @if (isset($question))
             <!-- Question Box -->
             <div class="rounded-xl bg-indigo-900 text-white px-4 py-3 text-center">
@@ -50,7 +50,7 @@
                     اذهب للسؤال التالي
                 </button>
             @else
-                <!-- 4 Compact Spaced Option Buttons (~60px each, Total ~280px) -->
+                <!-- 4 Compact Option Buttons with Wide 36px Gap to Prevent Accidental Taps -->
                 <div
                     x-data="fastAnswer({
                         url: '{{ route('attendance.sendAnswer') }}',
@@ -58,7 +58,7 @@
                         userId: {{ auth()->id() }},
                         roundplayId: {{ $roundplay->id }}
                     })"
-                    class="space-y-3"
+                    class="space-y-9"
                 >
                     <div x-cloak x-show="error" class="bg-rose-100 border border-rose-400 text-rose-800 px-3 py-2 rounded-lg text-center text-xs font-bold" x-text="error"></div>
 
