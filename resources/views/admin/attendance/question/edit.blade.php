@@ -1,93 +1,80 @@
 <x-admin-layout>
+    <div class="max-w-3xl mx-auto space-y-6">
+        <div class="flex items-center justify-between">
+            <div>
+                <h1 class="text-2xl font-extrabold text-slate-900">تعديل السؤال</h1>
+                <p class="text-xs text-slate-500 mt-1">قم بتحديث نص السؤال والخيارات والإجابة الصحيحة وحالة السؤال</p>
+            </div>
+            @if($question->cate_id)
+                <a href="{{ route('admin.attendance.question.create', $question->cate_id) }}" class="px-3.5 py-2 rounded-xl bg-white border border-slate-300 text-xs font-bold text-slate-700 hover:bg-slate-50">
+                    ← العودة للتصنيف
+                </a>
+            @endif
+        </div>
 
-
-    <div class="p-3">
-
-        <form x-data="{ ans: '{{ $question->ans }}' }" action="{{ route('admin.attendance.question.update', $question->id) }}"
-            method="post">
+        <form
+            x-data="{ ans: @js($question->ans), status: @js($question->status) }"
+            action="{{ route('admin.attendance.question.update', $question->id) }}"
+            method="post"
+            class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-6 space-y-6"
+        >
             @csrf
-            <div class="mt-1 flex flex-col p-1">
 
-                <textarea name="content" class="rounded focus:outline-none focus:ring-0 focus:border-stone-800"> {{ $question->content }}</textarea>
+            <div>
+                <x-input-label for="content" :value="'نص السؤال'" class="mb-2 font-bold text-slate-700" />
+                <textarea
+                    id="content"
+                    name="content"
+                    rows="3"
+                    class="block w-full px-4 py-3 text-sm text-slate-800 bg-white border border-slate-300 rounded-2xl focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500"
+                >{{ old('content', $question->content) }}</textarea>
                 <x-input-error :messages="$errors->get('content')" class="mt-2" />
-                <!-- A -->
-                <div class="mt-6">
-                    <x-input-label for="A" />
-                    <div class="flex">
-                        <div @click=" ans='A' "
-                            class="h-10 w-10 bg-gray-300 text-white flex justify-center items-center rounded-r hover:cursor-pointer hover:bg-green-600"
-                            :class="ans == 'A' ? '!bg-green-400' : ''">A</div>
-                        <x-text-input class=" rounded-r-none" id="A" name="A"
-                            value="{{ $question->A }}" />
-                    </div>
-                    <x-input-error :messages="$errors->get('A')" class="mt-2" />
-                </div>
-                <!-- B -->
-                <div class="mt-6">
-                    <x-input-label for="B" />
-                    <div class="flex">
-                        <div @click=" ans='B' "
-                            class="h-10 w-10 bg-gray-300 text-white flex justify-center items-center rounded-r hover:cursor-pointer hover:bg-green-600"
-                            :class="ans == 'B' ? '!bg-green-400' : ''">B</div>
-                        <x-text-input class=" rounded-r-none" id="B" name="B"
-                            value="{{ $question->B }}" />
-                    </div>
-                    <x-input-error :messages="$errors->get('B')" class="mt-2" />
-                </div>
-
-                <!-- C -->
-                <div class="mt-6">
-                    <x-input-label for="C" />
-                    <div class="flex">
-                        <div @click=" ans='C' "
-                            class="h-10 w-10 bg-gray-300 text-white flex justify-center items-center rounded-r hover:cursor-pointer hover:bg-green-600"
-                            :class="ans == 'C' ? '!bg-green-400' : ''">C</div>
-                        <x-text-input class=" rounded-r-none" id="C" name="C"
-                            value="{{ $question->C }}" />
-                    </div>
-                    <x-input-error :messages="$errors->get('C')" class="mt-2" />
-                </div>
-
-                <!-- D -->
-                <div class="mt-6">
-                    <x-input-label for="D" />
-                    <div class="flex">
-                        <div @click=" ans='D' "
-                            class="h-10 w-10 bg-gray-300 text-white flex justify-center items-center rounded-r hover:cursor-pointer hover:bg-green-600"
-                            :class="ans == 'D' ? '!bg-green-400' : ''">D</div>
-                        <x-text-input class=" rounded-r-none" id="D" name="D"
-                            value="{{ $question->D }}" />
-                    </div>
-                    <x-input-error :messages="$errors->get('D')" class="mt-2" />
-                </div>
-
             </div>
 
-            <div class="mt-5 p-2 bg-blue-100 text-blue-600">
-                إدارة السؤال - حدد حالة السؤال ثم إضفط تحديث
-
+            <div class="space-y-3">
+                <div class="text-xs font-bold text-slate-600">الخيارات — اضغط على الحرف لتحديد الإجابة الصحيحة:</div>
+                @foreach(['A', 'B', 'C', 'D'] as $letter)
+                    <div>
+                        <div class="flex items-stretch">
+                            <button
+                                type="button"
+                                @click="ans = '{{ $letter }}'"
+                                class="w-12 rounded-r-xl font-black text-sm flex items-center justify-center transition cursor-pointer"
+                                :class="ans === '{{ $letter }}' ? 'bg-emerald-500 text-white shadow-sm' : 'bg-slate-200 text-slate-600 hover:bg-emerald-400 hover:text-white'"
+                            >{{ $letter }}</button>
+                            <x-text-input class="rounded-r-none" id="{{ $letter }}" name="{{ $letter }}" value="{{ old($letter, $question->$letter) }}" />
+                        </div>
+                        <x-input-error :messages="$errors->get($letter)" class="mt-1.5" />
+                    </div>
+                @endforeach
             </div>
-            <div x-data="{ status: '{{ $question->status }}' }" class="flex gap-1">
-                <div @click="status = 'ready' " class="w-44 p-2 border rounded text-center hover:cursor-pointer"
-                    :class="status == 'ready' ? 'active' : ''">السؤال جاهز للمتسابقين</div>
-                <div @click="status = 'open' " class="w-44 p-2 border rounded text-center hover:cursor-pointer"
-                    :class="status == 'open' ? 'active' : ''">حاليا مفتوح للمتسابقين، جاري الإجابة عليه</div>
-                <div @click="status = 'close' " class="w-44 p-2 border rounded text-center hover:cursor-pointer"
-                    :class="status == 'close' ? 'active' : ''">تم عرض السؤال وحاليا مغلق</div>
-                <input name="status" type="hidden" x-model="status">
+
+            <div class="pt-4 border-t border-slate-100 space-y-3">
+                <div class="text-xs font-bold text-indigo-700">حالة السؤال في المسابقة:</div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <button type="button" @click="status = 'ready'" class="p-3.5 rounded-2xl border text-center text-xs font-bold transition cursor-pointer"
+                            :class="status === 'ready' ? 'active' : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'">
+                        جاهز للمتسابقين
+                    </button>
+                    <button type="button" @click="status = 'open'" class="p-3.5 rounded-2xl border text-center text-xs font-bold transition cursor-pointer"
+                            :class="status === 'open' ? 'border-amber-500 bg-amber-50 text-amber-900 ring-2 ring-amber-200' : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'">
+                        مفتوح حالياً للإجابة
+                    </button>
+                    <button type="button" @click="status = 'close'" class="p-3.5 rounded-2xl border text-center text-xs font-bold transition cursor-pointer"
+                            :class="status === 'close' ? 'border-slate-500 bg-slate-100 text-slate-900 ring-2 ring-slate-200' : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'">
+                        تم عرضه ومغلق
+                    </button>
+                </div>
             </div>
 
-
+            <input name="status" type="hidden" x-model="status">
             <input name="ans" type="hidden" x-model="ans">
-            <x-primary-button class="mt-3" type="submit">
-                تحديث
-            </x-primary-button>
 
-
-
+            <div class="flex justify-end pt-2">
+                <x-primary-button type="submit" class="px-8">
+                    حفظ التحديثات
+                </x-primary-button>
+            </div>
         </form>
-
-
-
     </div>
 </x-admin-layout>

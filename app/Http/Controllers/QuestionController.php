@@ -99,4 +99,21 @@ class QuestionController extends Controller
 
         return back();
     }
+
+    public function archiveIndex()
+    {
+        $questions = Question::where('status', 'archive')
+            ->with('cate')
+            ->latest('id')
+            ->get();
+
+        return view('questions_archive', compact('questions'));
+    }
+
+    public function restore(Question $question)
+    {
+        $question->update(['status' => 'ready']);
+
+        return back()->with('status', 'تمت استعادة السؤال بنجاح');
+    }
 }

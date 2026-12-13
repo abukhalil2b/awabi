@@ -1,48 +1,42 @@
 <!DOCTYPE html>
-<html dir="rtl">
+<html lang="ar" dir="rtl">
 
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-
     <title>مسابقة المثقف الأول</title>
-
-    <!-- Scripts -->
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 
-<body>
-    <div class="min-h-screen bg-gray-100 flex justify-center items-center">
-        <div>
-            <div class="py-5 flex flex-col justify-center">
-                <div>
-                    <span class="text-blue-800 font-bold">الاسم</span>
-                    <span class="text-red-800 font-bold">{{ $user->name }}</span>
-                </div>
-                <div>
-                    <span class="text-blue-800 font-bold">المستخدم</span>
-                    <span class="text-red-800 font-bold">{{ $user->phone }}</span>
-                </div>
-                <div>
-                    <span class="text-blue-800 font-bold">كلمة المرور</span>
-                    <span class="text-red-800 font-bold">{{ $user->plain_password }}</span>
-                </div>
+<body class="min-h-screen bg-gradient-to-br from-slate-950 via-indigo-950 to-slate-900 flex justify-center items-center px-4">
+    <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl p-8 text-center space-y-5">
+        <div class="text-4xl">🎫</div>
+        <h1 class="text-xl font-extrabold text-slate-900">لم يتم تفعيل مشاركتك في الجولة الحالية بعد</h1>
+
+        <div class="bg-slate-50 rounded-2xl border border-slate-200 p-4 text-right space-y-2 text-sm">
+            <div class="flex justify-between">
+                <span class="text-slate-500">الاسم:</span>
+                <span class="font-bold text-slate-900">{{ $user->name }}</span>
             </div>
-            <div class="flex justify-center items-center text-2xl">
-                لا توجد عندك صلاحيات
+            <div class="flex justify-between">
+                <span class="text-slate-500">رقم المستخدم:</span>
+                <span class="font-bold text-indigo-700">{{ $user->phone }}</span>
             </div>
-            <div class="flex gap-5">
-                <form class="flex justify-center" action="{{ route('logout') }}" method="POST">
-                    @csrf
-                    <x-danger-button class="w-32">
-                        تسجيل الخروج
-                    </x-danger-button>
-                </form>
-                <button class="w-32 bg-blue-900 text-white h-10 rounded" onclick="location.reload()">
-                    تحديث الحالة
-                </button>
+            <div class="flex justify-between">
+                <span class="text-slate-500">كلمة المرور:</span>
+                <span class="font-bold text-rose-700">{{ $user->plain_password }}</span>
             </div>
+        </div>
+
+        <div class="flex gap-3">
+            <button class="flex-1 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm transition" onclick="location.reload()">
+                تحديث الحالة
+            </button>
+            <form class="flex-1" action="{{ route('logout') }}" method="POST">
+                @csrf
+                <x-danger-button class="w-full py-3">تسجيل الخروج</x-danger-button>
+            </form>
         </div>
     </div>
 </body>

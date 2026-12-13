@@ -1,49 +1,4 @@
-/* arabic */
-@font-face {
-    font-family: "Cairo";
-    font-style: normal;
-    font-weight: 300;
-    font-display: swap;
-    src: url(https://fonts.gstatic.com/s/cairo/v22/SLXVc1nY6HkvangtZmpQdkhzfH5lkSscQyyS8p4_RHH1.woff2)
-        format("woff2");
-    unicode-range: U+0600-06FF, U+200C-200E, U+2010-2011, U+204F, U+2E41,
-        U+FB50-FDFF, U+FE80-FEFC;
-}
-
-/* arabic */
-@font-face {
-    font-family: "Cairo";
-    font-style: normal;
-    font-weight: 400;
-    font-display: swap;
-    src: url(https://fonts.gstatic.com/s/cairo/v22/SLXVc1nY6HkvangtZmpQdkhzfH5lkSscQyyS8p4_RHH1.woff2)
-        format("woff2");
-    unicode-range: U+0600-06FF, U+200C-200E, U+2010-2011, U+204F, U+2E41,
-        U+FB50-FDFF, U+FE80-FEFC;
-}
-
-/* alpine */
-[x-cloak] {
-    display: none !important;
-}
-
-.loader {
-    border: 2px solid #cfcfcf; /* Light grey */
-    border-top: 2px solid #545454; /* Blue */
-    border-radius: 50%;
-    width: 60px;
-    height: 60px;
-    animation: spin 1s linear infinite;
-}
-
-@keyframes spin {
-    0% {
-        transform: rotate(0deg);
-    }
-    100% {
-        transform: rotate(360deg);
-    }
-}
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -51,21 +6,37 @@
 
 @layer base {
     html {
-        font-family: "Cairo", sans-serif;
+        font-family: "Cairo", ui-sans-serif, system-ui, sans-serif;
+        scroll-behavior: smooth;
+    }
+
+    body {
+        @apply antialiased text-slate-800;
     }
 }
 
-.card{
-    border: #545454 1px solid;
-    color: #545454;
-    padding: 5px;
-    border-radius: 5px;
-    background-color: white;
-    box-shadow: #545454 0px 0px 5px;
+[x-cloak] {
+    display: none !important;
 }
 
-.active{
-    color: green;
-    border: 1px solid green;
-    background-color: #e4ffe4;
+.loader {
+    border: 3px solid rgba(99, 102, 241, 0.2);
+    border-top-color: #4f46e5;
+    border-radius: 50%;
+    width: 36px;
+    height: 36px;
+    animation: spin 0.75s linear infinite;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+.card {
+    @apply bg-white border border-slate-200/80 rounded-2xl shadow-sm p-4 text-slate-700;
+}
+
+.active {
+    @apply border-emerald-500 bg-emerald-50 text-emerald-800 font-bold ring-2 ring-emerald-200;
 }

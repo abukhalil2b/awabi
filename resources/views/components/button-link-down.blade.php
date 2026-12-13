@@ -1,9 +1,9 @@
-@props(['active'])
+@props(['active' => false])
 
 @php
 $classes = ($active ?? false)
-            ? 'rounded-full text-xs text-white bg-blue-600 w-12 h-12  flex justify-center items-center hover:bg-blue-400 transition duration-150 ease-in-out'
-            : 'rounded-full text-xs text-blue-800 bg-gray-200 w-12 h-12  flex justify-center items-center hover:bg-blue-400 transition duration-150 ease-in-out';
+    ? 'px-3.5 py-2 rounded-xl text-xs font-bold text-slate-950 bg-amber-400 shadow-sm transition'
+    : 'px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-200 bg-white/10 hover:bg-white/20 hover:text-white transition';
 @endphp
 
 <a {{ $attributes->merge(['class' => $classes]) }}>

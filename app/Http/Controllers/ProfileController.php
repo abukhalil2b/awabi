@@ -3,8 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Models\Answer;
+use App\Models\Cate;
 use App\Models\Question;
 use App\Models\Roundplay;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -13,8 +15,21 @@ class ProfileController extends Controller
 
     public function adminDashboard(Request $request)
     {
+        $activeRoundplay = Roundplay::where('status', 'active')->latest('id')->withCount('users')->first();
+        $stats = [
+            'cates' => Cate::where('app', 'attendance')->count(),
+            'questions_ready' => Question::where('status', 'ready')->count(),
+            'questions_open' => Question::where('status', 'open')->count(),
+            'questions_archive' => Question::where('status', 'archive')->count(),
+            'questions_total' => Question::whereNot('status', 'archive')->count(),
+            'participants' => User::where('app', 'attendance')->count(),
+            'roundplays' => Roundplay::count(),
+        ];
+
         return view('admin.dashboard', [
             'user' => $request->user(),
+            'activeRoundplay' => $activeRoundplay,
+            'stats' => $stats,
         ]);
     }
 

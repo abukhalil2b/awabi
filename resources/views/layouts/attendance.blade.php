@@ -1,19 +1,21 @@
 <!DOCTYPE html>
-<html dir="rtl">
+<html lang="ar" dir="rtl">
 
 <head>
     <meta charset="UTF-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="csrf-token" content="{{ csrf_token() }}">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
     <title>مسابقة المثقف الأول</title>
 </head>
 
-<body class="bg-black h-screen">
+<body class="min-h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-indigo-950 text-white selection:bg-amber-400 selection:text-slate-950">
 
-    @yield('content')
+    <div class="min-h-screen pb-24">
+        @yield('content')
+    </div>
 
     @include('layouts.floating-buttons')
 </body>

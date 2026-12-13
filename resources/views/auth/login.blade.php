@@ -1,59 +1,58 @@
 <x-guest-layout>
-    <!-- Session Status -->
     <x-auth-session-status class="mb-4" :status="session('status')" />
 
-    <form method="POST" action="{{ route('login') }}">
+    <div class="mb-6">
+        <h2 class="text-xl font-bold text-slate-900">تسجيل الدخول</h2>
+        <p class="text-xs text-slate-500 mt-1">أدخل رقم المستخدم وكلمة المرور للمتابعة</p>
+    </div>
+
+    <form method="POST" action="{{ route('login') }}" x-data="{ showPassword: false }" class="space-y-5">
         @csrf
 
-        <!-- Email Address -->
         <div>
-            <x-input-label for="phone" :value="' المستخدم  '" />
-            <x-text-input id="phone" class="block mt-1 w-full" type="number" name="phone" :value="old('phone')" required autofocus />
-            <x-input-error :messages="$errors->get('phone')" class="mt-2" />
+            <x-input-label for="phone" :value="'رقم المستخدم'" class="text-slate-700 font-semibold mb-1.5" />
+            <x-text-input id="phone" type="number" name="phone" :value="old('phone')" placeholder="أدخل رقم المستخدم" required autofocus />
+            <x-input-error :messages="$errors->get('phone')" class="mt-1.5" />
         </div>
 
-        <!-- Password -->
-        <div class="mt-4 relative">
-            <x-input-label for="password" :value="' كلمة المرور '" />
-            <div class="absolute top-8 left-5 cursor-pointer" onclick="toggle()">إظهار</div>
-            <x-text-input id="password" class="block mt-1 w-full" type="password" name="password" required autocomplete="current-password" />
-
-            <x-input-error :messages="$errors->get('password')" class="mt-2" />
+        <div>
+            <x-input-label for="password" :value="'كلمة المرور'" class="text-slate-700 font-semibold mb-1.5" />
+            <div class="relative">
+                <x-text-input
+                    id="password"
+                    name="password"
+                    x-bind:type="showPassword ? 'text' : 'password'"
+                    placeholder="••••••••"
+                    class="pl-16"
+                    required
+                    autocomplete="current-password"
+                />
+                <button
+                    type="button"
+                    @click="showPassword = !showPassword"
+                    class="absolute inset-y-0 left-0 px-3.5 text-xs font-semibold text-indigo-600 hover:text-indigo-800 transition"
+                    x-text="showPassword ? 'إخفاء' : 'إظهار'"
+                ></button>
+            </div>
+            <x-input-error :messages="$errors->get('password')" class="mt-1.5" />
         </div>
 
-        <!-- Remember Me -->
-        <div class="block mt-4">
-            <label for="remember_me" class="inline-flex items-center">
-                <input id="remember_me" type="checkbox" class="rounded border-gray-300 text-indigo-600 shadow-sm focus:ring-indigo-500" name="remember">
-                <span class="mr-2 text-sm text-gray-600">تذكر بيانات الدخول</span>
+        <div class="flex items-center justify-between">
+            <label for="remember_me" class="inline-flex items-center gap-2 cursor-pointer">
+                <input id="remember_me" type="checkbox" class="rounded border-slate-300 text-indigo-600 shadow-sm focus:ring-indigo-500" name="remember">
+                <span class="text-sm text-slate-600">تذكر بيانات الدخول</span>
             </label>
         </div>
 
-        <div class="flex items-center justify-end mt-4">
-
-
-            <x-primary-button class="ml-3">
-                تسجيل الدخول
-            </x-primary-button>
-        </div>
+        <x-primary-button class="w-full py-3 text-base">
+            تسجيل الدخول
+        </x-primary-button>
     </form>
 
-
-    <script>
-        function toggle() {
-
-            var passwordInput = document.getElementById('password');
-            var passwordAttribute = passwordInput.getAttribute('type');
-
-            if (passwordAttribute == 'password') {
-                passwordInput.setAttribute('type', 'text')
-            } else {
-                passwordInput.setAttribute('type', 'password')
-            }
-
-        }
-
-    </script>
-
-
+    <div class="mt-6 pt-5 border-t border-slate-100 text-center">
+        <span class="text-xs text-slate-500">مشارك جديد؟</span>
+        <a href="{{ route('register') }}" class="text-xs font-bold text-indigo-600 hover:text-indigo-800 mr-1">
+            التسجيل السريع بالاسم
+        </a>
+    </div>
 </x-guest-layout>

@@ -1,87 +1,64 @@
 @extends('layouts.attendance')
 
 @section('content')
-    <div class="text-white font-bold flex items-center justify-center text-2xl p-5">
-        <div>{{ $roundplay->title }}</div>
-    </div>
-
- 
-
-    <div 
+    <div
         x-data="roundplayTable({
             updateUrl: '{{ route('attendance.roundplay.update_mark') }}',
             roundplayId: {{ $roundplay->id }}
         })"
-        class="p-4"
+        class="max-w-5xl mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-6"
     >
-
-        <div class="text-lg font-bold mb-4">
-            نتائج الجولة الحالية
+        <div class="text-center space-y-2">
+            <div class="inline-flex items-center gap-2 px-4 py-1 rounded-full bg-amber-400/15 border border-amber-400/30 text-amber-300 text-xs font-bold">
+                لوحة الترتيب والنتائج المباشرة
+            </div>
+            <h1 class="text-3xl sm:text-5xl font-black text-white">{{ $roundplay->title }}</h1>
         </div>
 
-        <div class="overflow-x-auto bg-white shadow rounded-lg">
-
-            <table class="w-full text-sm text-center border">
-                <thead class="bg-gray-100">
-                    <tr>
-                        <th class="p-2 border">#</th>
-                        <th class="p-2 border">الفريق</th>
-                        <th class="p-2 border">الدرجة</th>
-                        <th class="p-2 border">الحالة</th>
-                    </tr>
-                </thead>
-
-                <tbody>
-                    @foreach ($roundplayUsers as $index => $user)
-                        <tr class="hover:bg-gray-50">
-                            <td class="p-2 border">
-                                <span x-text="getRank({{ $index }})"></span>
-                            </td>
-
-                            <td class="p-2 border">
-                                {{ $user->name }}
-                            </td>
-
-                            <td class="p-2 border">
-                                <input 
-                                    type="number"
-                                    min="0"
-                                    value="{{ $user->pivot->mark }}"
-                                    class="w-24 text-center border rounded px-2 py-1"
-                                    @input.debounce.600ms="updateMark({{ $user->id }}, $event.target.value)"
-                                >
-                            </td>
-
-                            <td class="p-2 border">
-                                <span 
-                                    x-show="loading[{{ $user->id }}]" 
-                                    class="text-blue-500 text-xs"
-                                >
-                                    جاري الحفظ...
-                                </span>
-
-                                <span 
-                                    x-show="success[{{ $user->id }}]" 
-                                    class="text-green-600 text-xs"
-                                >
-                                    ✓
-                                </span>
-
-                                <span 
-                                    x-show="error[{{ $user->id }}]" 
-                                    class="text-red-600 text-xs"
-                                >
-                                    خطأ
-                                </span>
-                            </td>
+        <div class="overflow-hidden rounded-3xl bg-white/5 backdrop-blur border border-white/15 shadow-2xl">
+            <div class="overflow-x-auto">
+                <table class="w-full text-center">
+                    <thead class="bg-white/10 text-amber-300 text-xs sm:text-sm font-bold">
+                        <tr>
+                            <th class="py-4 px-4 w-20">المركز</th>
+                            <th class="py-4 px-4 text-right">الفريق / المشارك</th>
+                            <th class="py-4 px-4 w-36">الدرجة</th>
+                            <th class="py-4 px-4 w-28">الحالة</th>
                         </tr>
-                    @endforeach
-                </tbody>
+                    </thead>
 
-            </table>
+                    <tbody class="divide-y divide-white/10">
+                        @foreach ($roundplayUsers as $index => $user)
+                            <tr class="transition hover:bg-white/5 {{ $index === 0 ? 'bg-amber-400/10' : ($index === 1 ? 'bg-slate-300/5' : ($index === 2 ? 'bg-orange-400/5' : '')) }}">
+                                <td class="py-4 px-4 text-2xl sm:text-3xl font-black">
+                                    <span x-text="getRank({{ $index }})"></span>
+                                </td>
 
+                                <td class="py-4 px-4 text-right text-lg sm:text-2xl font-extrabold text-white">
+                                    {{ $user->name ?: $user->phone }}
+                                </td>
+
+                                <td class="py-4 px-4">
+                                    <input
+                                        type="number"
+                                        min="0"
+                                        value="{{ $user->pivot->mark }}"
+                                        class="w-24 text-center text-xl font-black bg-slate-900/90 text-amber-300 border border-white/20 rounded-xl px-2 py-2 focus:outline-none focus:border-amber-400 focus:ring-2 focus:ring-amber-400/30"
+                                        @input.debounce.600ms="updateMark({{ $user->id }}, $event.target.value)"
+                                    >
+                                </td>
+
+                                <td class="py-4 px-4 text-xs font-bold">
+                                    <span x-cloak x-show="loading[{{ $user->id }}]" class="text-sky-300">جاري الحفظ...</span>
+                                    <span x-cloak x-show="success[{{ $user->id }}]" class="text-emerald-400 text-base">✓ تم</span>
+                                    <span x-cloak x-show="error[{{ $user->id }}]" class="text-rose-400">خطأ</span>
+                                </td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
         </div>
-
     </div>
 
     <script>
@@ -89,22 +66,19 @@
             return {
                 updateUrl: config.updateUrl,
                 roundplayId: config.roundplayId,
-
                 loading: {},
                 success: {},
                 error: {},
-
                 async updateMark(userId, mark) {
-
                     this.loading[userId] = true;
                     this.success[userId] = false;
                     this.error[userId] = false;
-
                     try {
                         let res = await fetch(this.updateUrl, {
                             method: 'POST',
                             headers: {
                                 'Content-Type': 'application/json',
+                                'Accept': 'application/json',
                                 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
                             },
                             body: JSON.stringify({
@@ -113,35 +87,23 @@
                                 mark: mark
                             })
                         });
-
                         let data = await res.json();
-
-                        if (!res.ok || !data.status) {
-                            throw new Error();
-                        }
-
+                        if (!res.ok || !data.status) throw new Error();
                         this.success[userId] = true;
-
-                        setTimeout(() => {
-                            this.success[userId] = false;
-                        }, 1500);
-
+                        setTimeout(() => { this.success[userId] = false; }, 1500);
                     } catch (e) {
                         this.error[userId] = true;
                     } finally {
                         this.loading[userId] = false;
                     }
                 },
-
                 getRank(index) {
-                    // Optional: add medals
                     if (index === 0) return '🥇';
                     if (index === 1) return '🥈';
                     if (index === 2) return '🥉';
                     return index + 1;
                 }
-            }
+            };
         }
     </script>
-
 @endsection

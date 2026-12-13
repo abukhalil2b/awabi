@@ -39,12 +39,13 @@ Route::get('/', function () {
     return view('welcome');
 });
 
-Route::get('questions_archive', function () {
-    $questions = DB::table('questions_archive')->get();
-    return view('questions_archive', compact('questions'));
-})
-    ->middleware('userPermission:questions_archive')
+Route::get('questions_archive', [QuestionController::class, 'archiveIndex'])
+    ->middleware(['auth', 'userPermission:questions_archive'])
     ->name('questions_archive');
+
+Route::post('admin/attendance/question/restore/{question}', [QuestionController::class, 'restore'])
+    ->middleware(['auth', 'userPermission:attendance.question.archive'])
+    ->name('admin.attendance.question.restore');
 
 
 /*
