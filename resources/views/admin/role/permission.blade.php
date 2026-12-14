@@ -15,6 +15,7 @@
 
             @php
                 $groups = [
+                    'إدارة المسابقة عن بُعد' => $remotePermissions,
                     'إدارة المشاركين' => $attendanceUsers,
                     'إدارة الجولات' => $attendanceRoundplays,
                     'ربط المشاركين بالجولات' => $attendanceUserRoundplays,

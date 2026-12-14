@@ -18,11 +18,7 @@ class Admin
     {
         $userType = $request->user()->app;
         
-        if ($userType  == 'super-admin') {
-            return $next($request);
-        }
-
-        if ($userType  == 'attendance-admin') {
+        if ($userType == 'super-admin' || $userType == 'attendance-admin' || $userType == 'remote-admin') {
             return $next($request);
         }
 

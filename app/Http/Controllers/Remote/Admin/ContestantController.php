@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\RemoteContestant;
 use App\Models\State;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 
 class ContestantController extends Controller
 {
@@ -50,6 +51,7 @@ class ContestantController extends Controller
     {
         $name = $contestant->name;
         $contestant->delete();
+        Cache::forget('home_stats');
 
         return back()->with('status', 'تم حذف المتسابق «' . $name . '» وجميع إجاباته.');
     }

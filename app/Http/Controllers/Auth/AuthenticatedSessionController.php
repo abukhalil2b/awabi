@@ -40,11 +40,17 @@ class AuthenticatedSessionController extends Controller
             
             return redirect()->intended(RouteServiceProvider::ADMIN_HOME);
 
+        } elseif ($request->user()->app == 'remote-admin') {
+
+            return redirect()->intended(route('admin.remote.questions.index'));
+
         } elseif ($request->user()->app == 'attendance') {
             
             return redirect()->intended(RouteServiceProvider::ATTENDANCE_HOME);
 
         }
+
+        return redirect('/');
     }
 
     /**

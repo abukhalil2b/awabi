@@ -37,11 +37,21 @@ class User extends Authenticatable
         return $this->belongsToMany(Permission::class,'user_permission','user_id','permission_id');
     }
 
+    public function isRemoteAdmin(): bool
+    {
+        return $this->app === 'remote-admin';
+    }
+
     public function hasPermission($permission)
     {
         if ( $this->id === 1 ) {
 			return true;
 		}
+
+        // حساب المسابقة عن بُعد محصور بصلاحيات remote.* فقط
+        if ($this->isRemoteAdmin() && !str_starts_with((string) $permission, 'remote.')) {
+            return false;
+        }
 
         $hasPermission = $this->permissions()->where('slug',$permission)->first();
 

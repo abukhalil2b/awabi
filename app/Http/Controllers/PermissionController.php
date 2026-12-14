@@ -13,8 +13,12 @@ class PermissionController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
-    public function roleIndex()
+    public function roleIndex(Request $request)
     {
+        if ($request->user()->id !== 1) {
+            abort(403);
+        }
+
         $roles = Role::all();
 
         return view('admin.role.index', compact('roles'));
@@ -25,8 +29,12 @@ class PermissionController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
-    public function rolePermission(Role $role)
+    public function rolePermission(Request $request, Role $role)
     {
+        if ($request->user()->id !== 1) {
+            abort(403);
+        }
+
         $attendanceUsers = Permission::whereCate('attendance.user')->get();
 
 
@@ -38,12 +46,15 @@ class PermissionController extends Controller
 
         $attendanceQuestions = Permission::whereCate('attendance.question')->get();
 
+        $remotePermissions = Permission::whereCate('remote')->get();
+
         return view('admin.role.permission', compact(
         'attendanceUsers',
         'attendanceRoundplays',
         'attendanceUserRoundplays',
         'attendanceCates',
         'attendanceQuestions',
+        'remotePermissions',
         'role'));
     }
 
@@ -59,11 +70,7 @@ class PermissionController extends Controller
             abort(401);
         }
 
-
-
-        if ($request->permissionIds) {
-            $role->permissions()->sync($request->permissionIds);
-        }
+        $role->permissions()->sync($request->input('permissionIds', []));
 
         return back();
     }

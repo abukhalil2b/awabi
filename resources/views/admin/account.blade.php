@@ -5,7 +5,7 @@
                 <h1 class="text-2xl font-extrabold text-slate-900">بيانات دخول حساب الإدارة</h1>
                 <p class="text-xs text-slate-500 mt-1">يمكنك من هنا تغيير الاسم، رقم أو اسم المستخدم للدخول، وكلمة المرور.</p>
             </div>
-            <a href="{{ route('admin.dashboard') }}" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">
+            <a href="{{ $user->app === 'remote-admin' ? route('admin.remote.questions.index') : route('admin.dashboard') }}" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">
                 ← الرئيسية
             </a>
         </div>

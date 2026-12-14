@@ -26,11 +26,21 @@
                     <x-application-logo class="w-12 h-12 object-contain" />
                 </div>
                 <h1 class="text-2xl sm:text-3xl font-black">مسابقة المثقف الأول</h1>
+                <div class="mt-2 inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-xs font-bold text-amber-200">
+                    <span>الفرق المسجّلة حتى الآن:</span>
+                    <span class="font-black text-white">{{ number_format($teamsCount) }}</span>
+                </div>
                 @if (!empty($announcement))
                     <div class="mt-4 text-sm text-slate-200 leading-relaxed whitespace-pre-line bg-white/5 border border-amber-400/20 rounded-2xl p-4 text-right">{{ $announcement }}</div>
                 @endif
             </div>
         </div>
+
+        @if (session('closed_error'))
+            <div class="rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 px-4 py-3 text-sm font-bold text-center">
+                {{ session('closed_error') }}
+            </div>
+        @endif
 
         @if ($confirmedTeam)
             <!-- Confirmation Summary Card -->
@@ -77,8 +87,33 @@
                 </div>
 
                 <div class="pt-2 text-center">
-                    <a href="{{ route('team.register.create') }}" class="inline-flex items-center justify-center px-6 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm transition">
-                        تسجيل فريق آخر
+                    @if ($registrationOpen)
+                        <a href="{{ route('team.register.create') }}" class="inline-flex items-center justify-center px-6 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm transition">
+                            تسجيل فريق آخر
+                        </a>
+                    @else
+                        <a href="{{ route('home') }}" class="inline-flex items-center justify-center px-6 py-3 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-bold text-sm transition">
+                            العودة للصفحة الرئيسية
+                        </a>
+                    @endif
+                </div>
+            </div>
+        @elseif (!$registrationOpen)
+            <!-- Registration Closed Notice -->
+            <div class="bg-white rounded-3xl border border-rose-200 shadow-sm p-8 sm:p-10 text-center space-y-4">
+                <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-rose-100 text-rose-600 text-2xl">
+                    🔒
+                </div>
+                <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">باب تسجيل الفرق مغلق حالياً</h2>
+                <p class="text-sm text-slate-600 max-w-md mx-auto leading-relaxed">
+                    تم إغلاق التسجيل في المسابقة الحضورية من قِبل إدارة المسابقة. يمكنك المشاركة في المسابقة اليومية عن بُعد أو متابعة الإعلانات القادمة.
+                </p>
+                <div class="flex flex-wrap justify-center gap-3 pt-2">
+                    <a href="{{ route('remote.register') }}" class="inline-flex items-center justify-center px-5 py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-sm transition">
+                        المشاركة في المسابقة عن بُعد
+                    </a>
+                    <a href="{{ route('home') }}" class="inline-flex items-center justify-center px-5 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm transition">
+                        الصفحة الرئيسية
                     </a>
                 </div>
             </div>

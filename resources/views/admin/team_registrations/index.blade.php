@@ -47,6 +47,34 @@
             </div>
         @endif
 
+        <!-- Registration Open/Close Toggle -->
+        <div class="rounded-2xl border p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 {{ $registrationOpen ? 'bg-emerald-50/70 border-emerald-200' : 'bg-rose-50/70 border-rose-200' }}">
+            <div class="flex items-center gap-3">
+                <span class="w-3 h-3 rounded-full shrink-0 {{ $registrationOpen ? 'bg-emerald-500' : 'bg-rose-500' }}"></span>
+                <div>
+                    <div class="text-sm font-extrabold {{ $registrationOpen ? 'text-emerald-900' : 'text-rose-900' }}">
+                        حالة صفحة التسجيل (/join): {{ $registrationOpen ? 'مفتوحة لاستقبال الفرق' : 'مغلقة حالياً' }}
+                    </div>
+                    <p class="text-xs {{ $registrationOpen ? 'text-emerald-700' : 'text-rose-700' }} mt-0.5">
+                        {{ $registrationOpen ? 'يمكن للجمهور حالياً تسجيل فرق جديدة عبر رابط التسجيل.' : 'لن يتمكن الجمهور من إرسال طلبات تسجيل جديدة حتى إعادة فتح التسجيل.' }}
+                    </p>
+                </div>
+            </div>
+
+            <form action="{{ route('admin.team_registrations.toggle_status') }}" method="POST" class="shrink-0">
+                @csrf
+                @if($registrationOpen)
+                    <button type="submit" class="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold shadow-sm transition">
+                        إغلاق التسجيل
+                    </button>
+                @else
+                    <button type="submit" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-sm transition">
+                        فتح التسجيل
+                    </button>
+                @endif
+            </form>
+        </div>
+
         <!-- Admin-Controlled Public Announcement -->
         <form action="{{ route('admin.team_registrations.announcement') }}" method="POST" class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 space-y-3">
             @csrf

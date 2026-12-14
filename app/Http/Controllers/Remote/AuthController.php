@@ -8,6 +8,7 @@ use App\Models\State;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
@@ -53,6 +54,8 @@ class AuthController extends Controller
             'agreed_terms_at' => now(),
         ]);
 
+        Cache::forget('home_stats');
+
         Auth::guard('contestant')->login($contestant, true);
         $request->session()->regenerate();
 
@@ -94,7 +97,7 @@ class AuthController extends Controller
         }
 
         // إن أدخل المشرف بيانات حساب الإدارة في هذه الصفحة، وجّهه مباشرة للوحة الإدارة
-        $isAdminAccount = User::whereIn('app', ['super-admin', 'attendance-admin'])
+        $isAdminAccount = User::whereIn('app', ['super-admin', 'attendance-admin', 'remote-admin'])
             ->where('phone', $rawInput)
             ->exists();
 
@@ -103,6 +106,10 @@ class AuthController extends Controller
             'password' => $data['password'],
         ], true)) {
             $request->session()->regenerate();
+
+            if (Auth::guard('web')->user()?->app === 'remote-admin') {
+                return redirect()->route('admin.remote.questions.index');
+            }
 
             return redirect()->route('admin.dashboard');
         }

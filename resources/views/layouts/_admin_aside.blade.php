@@ -1,7 +1,11 @@
 <div class="flex flex-col h-full">
+    @php
+        $canViewAttendanceAdmin = auth()->id() == 1 || in_array(auth()->user()?->app, ['super-admin', 'attendance-admin'], true);
+        $homeRoute = auth()->user()?->app === 'remote-admin' ? route('admin.remote.questions.index') : route('admin.dashboard');
+    @endphp
     <!-- Brand -->
     <div class="h-16 px-5 flex items-center justify-between border-b border-amber-400/20">
-        <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-3">
+        <a href="{{ $homeRoute }}" class="flex items-center gap-3">
             <div class="w-9 h-9 rounded-xl bg-amber-500/15 border border-amber-400/35 flex items-center justify-center p-1">
                 <x-application-logo class="w-7 h-7 object-contain" />
             </div>
@@ -17,6 +21,7 @@
 
     <!-- Navigation Links -->
     <nav class="flex-1 px-3 py-4 space-y-1 overflow-y-auto text-sm">
+        @if($canViewAttendanceAdmin)
         <a href="{{ route('admin.dashboard') }}"
            class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-semibold transition {{ request()->routeIs('admin.dashboard') ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
             <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
@@ -26,6 +31,7 @@
         <div class="pt-4 pb-1.5 px-3 text-[11px] font-bold uppercase tracking-wider text-slate-500">
             المسابقة الجماهيرية
         </div>
+        @endif
 
         @hasPermission('attendance.cate.index')
         <a href="{{ route('attendance.cate.index') }}"
@@ -51,11 +57,13 @@
         </a>
         @endhasPermission
 
+        @if($canViewAttendanceAdmin)
         <a href="{{ route('admin.team_registrations.index') }}"
            class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-semibold transition {{ request()->routeIs('admin.team_registrations.*') ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
             <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
             <span>طلبات تسجيل الفرق</span>
         </a>
+        @endif
 
         @hasPermission('attendance.cate.create')
         <a href="{{ route('admin.attendance.cate.create') }}"

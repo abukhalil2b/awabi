@@ -87,7 +87,7 @@
                 </h1>
 
                 <p class="text-base sm:text-lg text-slate-300 leading-relaxed max-w-xl mx-auto lg:mx-0">
-                    أجواء شهر رمضان المبارك تجمعنا على المعرفة والتنافس الشريف بنسختين:
+                   المسابقة بنسختين:
                     <strong class="text-white">عن بُعد</strong> بسؤال يومي يجيب عنه الجميع من أي مكان،
                     و<strong class="text-white">حضورية</strong> تتنافس فيها الفرق وجهاً لوجه على المسرح.
                 </p>
@@ -98,16 +98,22 @@
                         {{ $contestant ? 'اذهب إلى سؤال اليوم' : 'ابدأ المسابقة عن بُعد مجاناً' }}
                         <span aria-hidden="true">←</span>
                     </a>
-                    <a href="{{ route('team.register.create') }}"
-                        class="inline-flex items-center justify-center px-7 py-4 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/15 font-bold text-base transition">
-                        سجّل فريقك في الحضورية
-                    </a>
+                    @if ($registrationOpen)
+                        <a href="{{ route('team.register.create') }}"
+                            class="inline-flex items-center justify-center px-7 py-4 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/15 font-bold text-base transition">
+                            سجّل فريقك في الحضورية
+                        </a>
+                    @else
+                        <span class="inline-flex items-center justify-center gap-2 px-7 py-4 rounded-2xl bg-white/5 border border-white/10 text-slate-400 font-bold text-base cursor-not-allowed">
+                            🔒 تسجيل الفرق مغلق حالياً
+                        </span>
+                    @endif
                 </div>
 
                 <div class="flex items-center justify-center lg:justify-start gap-6 text-xs text-slate-400 pt-2">
                     <span>✓ تسجيل بالاسم والهاتف</span>
                     <span>✓ من أي ولاية</span>
-                    <span>✓ جوائز شهرية</span>
+                    <span>✓ جوائز ختام رمضان</span>
                 </div>
             </div>
 
@@ -150,7 +156,7 @@
                         <div class="pop text-center py-6 space-y-4">
                             <div class="text-5xl" x-text="score === questions.length ? '🏆' : (score > 0 ? '⭐' : '💡')"></div>
                             <p class="text-2xl font-black">مجموع نقاطك: <span class="text-amber-300" x-text="score * 10"></span></p>
-                            <p class="text-sm text-slate-400">هذه مجرد تجربة — في المسابقة الحقيقية تُحتسب نقاطك ويُعلن ترتيبك نهاية الشهر.</p>
+                            <p class="text-sm text-slate-400">هذه مجرد تجربة — في المسابقة الحقيقية تُحتسب نقاطك ويُعلن ترتيبك ختام شهر رمضان المبارك.</p>
                             <div class="flex flex-col sm:flex-row gap-2 justify-center pt-2">
                                 <a href="{{ $contestant ? route('remote.home') : route('remote.register') }}" class="px-6 py-3 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black">
                                     {{ $contestant ? 'إلى سؤال اليوم' : 'سجّل وشارك الآن' }}
@@ -169,12 +175,16 @@
         </div>
     </section>
 
-    {{-- ================= STATS + MONTH COUNTDOWN ================= --}}
+    {{-- ================= STATS + RAMADAN COUNTDOWN ================= --}}
     <section class="relative border-y border-white/10 bg-slate-900/60">
-        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-10 grid grid-cols-2 lg:grid-cols-4 gap-6 text-center">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-10 grid grid-cols-2 lg:grid-cols-5 gap-6 text-center items-center">
             <div>
                 <div class="text-3xl sm:text-4xl font-black text-white">{{ number_format($stats['contestants']) }}</div>
                 <div class="text-xs text-slate-400 mt-1">متسابق مسجّل عن بُعد</div>
+            </div>
+            <div>
+                <div class="text-3xl sm:text-4xl font-black text-amber-300">{{ number_format($stats['teams']) }}</div>
+                <div class="text-xs text-slate-400 mt-1">فريق مسجّل في الحضورية</div>
             </div>
             <div>
                 <div class="text-3xl sm:text-4xl font-black text-white">{{ number_format($stats['questions']) }}</div>
@@ -184,18 +194,18 @@
                 <div class="text-3xl sm:text-4xl font-black text-white">{{ $stats['states'] }}</div>
                 <div class="text-xs text-slate-400 mt-1">ولاية مشاركة</div>
             </div>
-            <div class="col-span-2 lg:col-span-1" x-data="countdown('{{ $monthEndIso }}')" x-init="start()">
+            <div class="col-span-2 lg:col-span-1" x-data="countdown('{{ $countdownTargetIso }}')" x-init="start()">
                 <div class="flex justify-center gap-1.5 tabular-nums">
                     @foreach (['d' => 'يوم', 'h' => 'ساعة', 'm' => 'دقيقة', 's' => 'ثانية'] as $unit => $label)
-                        <div class="min-w-[3rem] rounded-xl bg-white/5 border border-white/10 px-1.5 py-1">
-                            <div class="text-xl sm:text-2xl font-black text-amber-300" x-text="{{ $unit }}">{{ $unit === 'd' ? $daysLeft : '00' }}</div>
+                        <div class="min-w-[2.75rem] rounded-xl bg-white/5 border border-white/10 px-1.5 py-1">
+                            <div class="text-lg sm:text-xl font-black text-amber-300" x-text="{{ $unit }}">{{ $unit === 'd' ? $daysLeft : '00' }}</div>
                             <div class="text-[10px] text-slate-400">{{ $label }}</div>
                         </div>
                     @endforeach
                 </div>
-                <div class="text-xs text-slate-400 mt-1">على إعلان فائزي شهر {{ $monthName }}</div>
+                <div class="text-xs text-slate-300 font-semibold mt-1.5">{{ $countdownLabel }}</div>
                 <div class="mt-2 h-1.5 rounded-full bg-white/10 overflow-hidden max-w-[12rem] mx-auto">
-                    <div class="h-full bg-amber-400" style="width: {{ $monthProgress }}%"></div>
+                    <div class="h-full bg-amber-400" style="width: {{ $countdownProgress }}%"></div>
                 </div>
             </div>
         </div>
@@ -212,12 +222,15 @@
             <article class="group relative overflow-hidden rounded-3xl p-7 sm:p-8 bg-gradient-to-br from-indigo-600 to-indigo-900 border border-indigo-400/30">
                 <div class="absolute -left-10 -bottom-10 text-[10rem] leading-none opacity-10 select-none">📱</div>
                 <div class="relative space-y-4">
-                    <span class="inline-block px-3 py-1 rounded-full bg-white/15 text-xs font-bold">يومية • فردية • من أي مكان</span>
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span class="inline-block px-3 py-1 rounded-full bg-white/15 text-xs font-bold">يومية • فردية • من أي مكان</span>
+                        <span class="inline-block px-3 py-1 rounded-full bg-slate-950/30 border border-white/15 text-xs font-extrabold">المسجّلون: {{ number_format($stats['contestants']) }} متسابق</span>
+                    </div>
                     <h3 class="text-2xl font-black">المسابقة عن بُعد</h3>
                     <ul class="space-y-2 text-sm text-indigo-100">
-                        <li>✦ سؤال واحد يُرسل بداية كل يوم.</li>
+                        <li>✦ سؤال واحد يُرسل بداية كل يوم في شهر رمضان.</li>
                         <li>✦ إجابة واحدة لكل متسابق، والنتيجة تُعلن نهاية اليوم.</li>
-                        <li>✦ أصحاب أعلى النقاط في نهاية الشهر هم الفائزون.</li>
+                        <li>✦ يُختار الفائزون في ختام الشهر الكريم.</li>
                     </ul>
                     <div class="flex flex-wrap gap-2 pt-2">
                         @if ($contestant)
@@ -233,16 +246,22 @@
             <article class="group relative overflow-hidden rounded-3xl p-7 sm:p-8 bg-gradient-to-br from-amber-500 to-orange-700 border border-amber-300/30">
                 <div class="absolute -left-10 -bottom-10 text-[10rem] leading-none opacity-10 select-none">🎤</div>
                 <div class="relative space-y-4">
-                    <span class="inline-block px-3 py-1 rounded-full bg-black/15 text-xs font-bold">جماهيرية • فرق • على المسرح</span>
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span class="inline-block px-3 py-1 rounded-full bg-black/15 text-xs font-bold">جماهيرية • فرق • على المسرح</span>
+                        <span class="inline-block px-3 py-1 rounded-full bg-slate-950/30 border border-white/15 text-xs font-extrabold">الفرق المسجّلة: {{ number_format($stats['teams']) }} فريق</span>
+                    </div>
                     <h3 class="text-2xl font-black">المسابقة الحضورية</h3>
                     <ul class="space-y-2 text-sm text-amber-50">
                         <li>✦ فرق تتنافس مباشرة أمام الجمهور في جولات.</li>
                         <li>✦ تُعرض الأسئلة على الشاشة ويجيب كل فريق من جهازه.</li>
-                        <li>✦ حسابات الدخول تُصرف للفرق من إدارة المسابقة.</li>
+                        <li>✦ منافسات رمضانية مباشرة نحو التتويج باللقب.</li>
                     </ul>
-                    <div class="flex flex-wrap gap-2 pt-2">
-                        <a href="{{ route('team.register.create') }}" class="px-5 py-3 rounded-2xl bg-slate-950 text-white font-black text-sm">طلب تسجيل فريق</a>
-                        <a href="{{ route('login') }}" class="px-5 py-3 rounded-2xl bg-black/15 hover:bg-black/25 font-bold text-sm">دخول الفرق</a>
+                    <div class="flex flex-wrap items-center gap-2 pt-2">
+                        @if ($registrationOpen)
+                            <a href="{{ route('team.register.create') }}" class="px-5 py-3 rounded-2xl bg-slate-950 text-white font-black text-sm">طلب تسجيل فريق</a>
+                        @else
+                            <span class="px-5 py-3 rounded-2xl bg-slate-950/60 text-white/90 font-black text-sm">🔒 التسجيل مغلق حالياً</span>
+                        @endif
                     </div>
                 </div>
             </article>
@@ -261,9 +280,9 @@
             <ol class="relative grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
                 @foreach ([
                     ['🌅', 'بداية اليوم', 'يُرسل سؤال اليوم', 'تفتح الإدارة سؤالاً ثقافياً جديداً لجميع المتسابقين.'],
-                    ['🏮', 'طوال اليوم', 'أجب مرة واحدة', 'اختر إجابتك في الوقت الأنسب لك — الأسرع يتقدّم عند تساوي النقاط.'],
-                    ['🌙', 'أمسية اليوم', 'تُعلن النتيجة', 'يُغلق السؤال، وتظهر الإجابة الصحيحة ومعلومة إثرائية.'],
-                    ['🏆', 'ختام الشهر', 'يُتوَّج الفائزون', 'أصحاب أعلى مجموع نقاط يفوزون بجوائز المسابقة.'],
+                    ['🏮', 'طوال اليوم', 'أجب مرة واحدة', 'اختر إجابتك في الوقت الأنسب لك'],
+                    ['🌙', 'مساء اليوم', 'تُعلن النتيجة', 'يُغلق السؤال، وتظهر الإجابة الصحيحة '],
+                    ['🏆', 'ختام الشهر', 'القرعة', 'يتم أختيار 10 فائزين بشكل عشوائي'],
                 ] as $i => [$icon, $time, $title, $desc])
                     <li class="relative rounded-3xl bg-slate-950/60 border border-white/10 p-6 hover:border-amber-400/40 transition">
                         <div class="flex items-center justify-between">
@@ -288,9 +307,9 @@
             </div>
             <div class="space-y-3">
                 @foreach ([
-                    ['1', 'مجموع النقاط', 'كل إجابة صحيحة تمنحك نقاط السؤال.'],
-                    ['2', 'عدد الإجابات الصحيحة', 'عند تساوي النقاط يتقدّم الأكثر إصابة.'],
-                    ['3', 'سرعة الإجابة', 'ثم الأسرع في الإجابة منذ إرسال السؤال.'],
+                    ['1', 'مجموع النقاط', 'كل إجابة صحيحة تمنحك نقطة'],
+                    ['2', 'عدد الإجابات الصحيحة', 'عدد الإجابات الصحيحة يساوي عدد النقاط التي تحصل عليها'],
+                    ['3', 'دخول القرعة', 'احرص على المشاركة من أول سؤال إلى آخر سؤال'],
                 ] as [$n, $title, $desc])
                     <div class="flex items-start gap-4 rounded-2xl bg-white/5 border border-white/10 p-5">
                         <span class="w-10 h-10 shrink-0 rounded-xl bg-amber-400 text-slate-950 font-black flex items-center justify-center">{{ $n }}</span>
@@ -305,7 +324,7 @@
     </section>
 
     {{-- ================= FINAL CTA ================= --}}
-    <section class="max-w-6xl mx-auto px-4 sm:px-6 pb-20">
+    <section class="max-w-6xl mx-auto px-4 sm:px-6 pb-16">
         <div class="relative overflow-hidden rounded-[2rem] bg-gradient-to-l from-amber-400 to-orange-500 text-slate-950 p-8 sm:p-12 text-center">
             <div class="absolute inset-0 grid-bg opacity-40"></div>
             <div class="relative space-y-4">
@@ -319,11 +338,22 @@
         </div>
     </section>
 
+    {{-- ================= GALLERY ================= --}}
+    <section class="max-w-6xl mx-auto px-4 sm:px-6 pb-20">
+        <div class="grid md:grid-cols-2 gap-6">
+            <figure class="overflow-hidden rounded-3xl border border-white/10 bg-slate-900/60 shadow-xl">
+                <img src="{{ asset('images/3302529.jpg') }}" alt="المنافسات على المسرح في مسابقة المثقف الأول" loading="lazy" class="w-full h-64 sm:h-80 object-cover hover:scale-[1.02] transition duration-500">
+            </figure>
+            <figure class="overflow-hidden rounded-3xl border border-white/10 bg-slate-900/60 shadow-xl">
+                <img src="{{ asset('images/3309688.jpg') }}" alt="الحضور الجماهيري في مسابقة المثقف الأول" loading="lazy" class="w-full h-64 sm:h-80 object-cover hover:scale-[1.02] transition duration-500">
+            </figure>
+        </div>
+    </section>
+
     <footer class="border-t border-amber-400/15 py-8 text-center text-xs text-slate-500 space-y-2">
         <div class="text-amber-300/90 font-bold">🌙 رمضان مبارك — تقبّل الله صيامكم وطاعاتكم</div>
         <div class="flex justify-center gap-4">
             <a href="{{ route('remote.login') }}" class="hover:text-slate-300">دخول المسابقة عن بُعد</a>
-            <a href="{{ route('login') }}" class="hover:text-slate-300">دخول الحضورية والإدارة</a>
         </div>
         <div>© {{ date('Y') }} مسابقة المثقف الأول — فريق اتحاد العوابي الرياضي الثقافي</div>
     </footer>

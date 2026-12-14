@@ -41,6 +41,10 @@ class RedirectIfAuthenticated
 
                     return redirect()->intended(RouteServiceProvider::ADMIN_HOME);
             
+                } elseif ($userApp == 'remote-admin') {
+
+                    return redirect()->intended(route('admin.remote.questions.index'));
+
                 } elseif ($userApp  == 'attendance') {
 
                     return redirect()->intended(RouteServiceProvider::ATTENDANCE_HOME);

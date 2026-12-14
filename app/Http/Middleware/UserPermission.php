@@ -26,6 +26,10 @@ class UserPermission
 			return $next($request);
 		}
 
+        if ($user->app === 'remote-admin' && !str_starts_with((string) $permission, 'remote.')) {
+            return response("<center><h1>لاتملك الصلاحيات الكافية</h1></center>", 403);
+        }
+
 		$userHasPermission = $user->permissions()->where('slug', $permission)->count();
 
         if ( $userHasPermission > 0 ) {

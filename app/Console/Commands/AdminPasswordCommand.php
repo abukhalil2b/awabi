@@ -19,7 +19,7 @@ class AdminPasswordCommand extends Command
     {
         $identifier = (string) $this->option('user');
 
-        $user = User::whereIn('app', ['super-admin', 'attendance-admin'])
+        $user = User::whereIn('app', ['super-admin', 'attendance-admin', 'remote-admin'])
             ->where(function ($q) use ($identifier) {
                 $q->where('id', $identifier)->orWhere('phone', $identifier);
             })
@@ -29,7 +29,7 @@ class AdminPasswordCommand extends Command
             $this->error("لم يتم العثور على حساب إدارة بالمعرّف: {$identifier}");
             $this->table(
                 ['ID', 'الاسم', 'النوع', 'اسم/رقم الدخول الحالي'],
-                User::whereIn('app', ['super-admin', 'attendance-admin'])
+                User::whereIn('app', ['super-admin', 'attendance-admin', 'remote-admin'])
                     ->get(['id', 'name', 'app', 'phone'])
                     ->toArray()
             );
@@ -64,9 +64,13 @@ class AdminPasswordCommand extends Command
         $user->plain_password = '';
         $user->save();
 
+        $loginUrl = $user->app === 'remote-admin'
+            ? url('/login') . '  (أو ' . url('/remote/login') . ')'
+            : url('/login');
+
         $this->info('تم تحديث بيانات دخول الإدارة بنجاح:');
         $this->line("  • الحساب: {$user->name} (#{$user->id} - {$user->app})");
-        $this->line("  • رابط دخول الإدارة: " . url('/login'));
+        $this->line("  • رابط دخول الإدارة: {$loginUrl}");
         $this->line("  • رقم / اسم المستخدم: {$user->phone}");
 
         return self::SUCCESS;

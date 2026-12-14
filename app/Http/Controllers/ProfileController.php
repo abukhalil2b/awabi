@@ -17,6 +17,20 @@ class ProfileController extends Controller
 
     public function adminDashboard(Request $request)
     {
+        $user = $request->user();
+
+        if ($user->app === 'remote-admin') {
+            return redirect()->route('admin.remote.questions.index');
+        }
+
+        if ($user->id !== 1 && !in_array($user->app, ['super-admin', 'attendance-admin'], true)) {
+            if ($user->hasPermission('remote.manage')) {
+                return redirect()->route('admin.remote.questions.index');
+            }
+
+            abort(403);
+        }
+
         $activeRoundplay = Roundplay::where('status', 'active')->latest('id')->withCount('users')->first();
         $stats = [
             'cates' => Cate::where('app', 'attendance')->count(),
@@ -81,6 +95,9 @@ class ProfileController extends Controller
         if (!$user) {
             return response()->json(['success' => false, 'message' => 'غير مصرح.'], 401);
         }
+        if ($user->app === 'remote-admin') {
+            return response()->json(['success' => false, 'message' => 'غير مصرح لحساب المسابقة عن بُعد.'], 403);
+        }
 
         $question = Question::where('status', 'open')->latest('id')->first();
 
@@ -112,6 +129,9 @@ class ProfileController extends Controller
         $user = $request->user('web');
         if (!$user) {
             return response()->json(['success' => false, 'message' => 'يرجى تسجيل الدخول أولاً.'], 401);
+        }
+        if ($user->app === 'remote-admin') {
+            return response()->json(['success' => false, 'message' => 'غير مصرح لحساب المسابقة عن بُعد.'], 403);
         }
 
         $data = $request->validate([

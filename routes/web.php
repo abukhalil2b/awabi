@@ -233,6 +233,7 @@ Route::middleware(['auth:web', 'admin'])->group(function () {
 
 Route::middleware(['auth'])->group(function () {
     Route::get('admin/team-registrations', [TeamRegistrationController::class, 'adminIndex'])->name('admin.team_registrations.index');
+    Route::post('admin/team-registrations/toggle-status', [TeamRegistrationController::class, 'toggleStatus'])->name('admin.team_registrations.toggle_status');
     Route::post('admin/team-registrations/announcement', [TeamRegistrationController::class, 'updateAnnouncement'])->name('admin.team_registrations.announcement');
     Route::delete('admin/team-registrations/{teamRegistration}', [TeamRegistrationController::class, 'destroy'])->name('admin.team_registrations.destroy');
 

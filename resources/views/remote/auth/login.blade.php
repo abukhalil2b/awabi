@@ -30,16 +30,9 @@
             </x-primary-button>
         </form>
 
-        <div class="pt-4 border-t border-slate-100 text-center text-xs space-y-2">
-            <div>
-                <span class="text-slate-600">متسابق جديد؟</span>
-                <a href="{{ route('remote.register') }}" class="font-bold text-indigo-700 hover:text-indigo-900 mr-1">سجّل الآن</a>
-            </div>
-            <div>
-                <a href="{{ route('login') }}" class="text-slate-500 hover:text-slate-800 font-semibold">
-                    دخول الإدارة والمسابقة الحضورية ←
-                </a>
-            </div>
+        <div class="pt-4 border-t border-slate-100 text-center text-xs">
+            <span class="text-slate-600">متسابق جديد؟</span>
+            <a href="{{ route('remote.register') }}" class="font-bold text-indigo-700 hover:text-indigo-900 mr-1">سجّل الآن</a>
         </div>
     </div>
 </x-remote-layout>

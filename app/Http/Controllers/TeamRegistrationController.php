@@ -4,12 +4,28 @@ namespace App\Http\Controllers;
 
 use App\Models\TeamRegistration;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 
 class TeamRegistrationController extends Controller
 {
     private function announcementPath(): string
     {
         return storage_path('app/join_announcement.txt');
+    }
+
+    private static function registrationStatusPath(): string
+    {
+        return storage_path('app/join_registration_open.txt');
+    }
+
+    public static function isRegistrationOpen(): bool
+    {
+        $path = self::registrationStatusPath();
+        if (!file_exists($path)) {
+            return true;
+        }
+
+        return trim((string) file_get_contents($path)) !== '0';
     }
 
     private function getAnnouncement(): string
@@ -26,12 +42,19 @@ class TeamRegistrationController extends Controller
         }
 
         $announcement = $this->getAnnouncement();
+        $registrationOpen = self::isRegistrationOpen();
+        $teamsCount = TeamRegistration::count();
 
-        return view('team_registration.create', compact('confirmedTeam', 'announcement'));
+        return view('team_registration.create', compact('confirmedTeam', 'announcement', 'registrationOpen', 'teamsCount'));
     }
 
     public function store(Request $request)
     {
+        if (!self::isRegistrationOpen()) {
+            return redirect()
+                ->route('team.register.create')
+                ->with('closed_error', 'عذراً، باب تسجيل الفرق مغلق حالياً من قِبل الإدارة.');
+        }
         $data = $request->validate([
             'leader_name' => ['required', 'string', 'max:255'],
             'leader_phone' => ['required', 'string', 'min:8', 'max:20'],
@@ -63,6 +86,8 @@ class TeamRegistrationController extends Controller
             'agreed_at' => now(),
         ]);
 
+        Cache::forget('home_stats');
+
         return redirect()
             ->route('team.register.create')
             ->with('registered_team_id', $registration->id);
@@ -76,8 +101,22 @@ class TeamRegistrationController extends Controller
 
         $registrations = TeamRegistration::latest('id')->get();
         $announcement = $this->getAnnouncement();
+        $registrationOpen = self::isRegistrationOpen();
 
-        return view('admin.team_registrations.index', compact('registrations', 'announcement'));
+        return view('admin.team_registrations.index', compact('registrations', 'announcement', 'registrationOpen'));
+    }
+
+    public function toggleStatus(Request $request)
+    {
+        if (!in_array($request->user()->app, ['super-admin', 'attendance-admin']) && $request->user()->id !== 1) {
+            abort(403);
+        }
+
+        $newState = !self::isRegistrationOpen();
+        file_put_contents(self::registrationStatusPath(), $newState ? '1' : '0');
+        Cache::forget('home_stats');
+
+        return back()->with('status', $newState ? 'تم فتح باب تسجيل الفرق بنجاح.' : 'تم إغلاق باب تسجيل الفرق بنجاح.');
     }
 
     public function updateAnnouncement(Request $request)
@@ -99,6 +138,7 @@ class TeamRegistrationController extends Controller
         }
 
         $teamRegistration->delete();
+        Cache::forget('home_stats');
 
         return back()->with('status', 'تم حذف تسجيل الفريق بنجاح.');
     }
