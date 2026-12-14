@@ -57,6 +57,8 @@ Route::prefix('admin/remote')
         Route::post('questions/{question}/close', [AdminQuestionController::class, 'close'])->name('questions.close');
 
         Route::get('contestants', [AdminContestantController::class, 'index'])->name('contestants.index');
+        Route::post('contestants/reset-scores', [AdminContestantController::class, 'resetScores'])->name('contestants.reset_scores');
+        Route::delete('contestants/destroy-all', [AdminContestantController::class, 'destroyAll'])->name('contestants.destroy_all');
         Route::post('contestants/{contestant}/reset-password', [AdminContestantController::class, 'resetPassword'])->name('contestants.reset_password');
         Route::delete('contestants/{contestant}', [AdminContestantController::class, 'destroy'])->name('contestants.destroy');
 

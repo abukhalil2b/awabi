@@ -80,16 +80,21 @@
         <!-- Stage Board (Mobile Video-Ready + Fullscreen Mode) -->
         <div
             x-ref="stage"
-            class="relative overflow-hidden bg-slate-950 ramadan-pattern-dark text-white border border-amber-400/30 shadow-2xl"
+            class="bg-slate-950 ramadan-pattern-dark text-white"
             :class="isStageMode
-                ? 'fixed inset-0 z-50 overflow-y-auto rounded-none border-0 p-3 sm:p-6 flex flex-col justify-between'
-                : 'rounded-3xl p-4 sm:p-7 space-y-4 sm:space-y-6'"
+                ? 'fixed inset-0 z-[60] overflow-y-auto overscroll-contain p-3 sm:p-6'
+                : 'relative overflow-hidden -mx-2 sm:mx-0 rounded-2xl sm:rounded-3xl border border-amber-400/30 shadow-2xl p-3 sm:p-7'"
         >
             <!-- Ambient Ramadan Glow -->
-            <div class="pointer-events-none absolute -top-24 -right-24 w-64 h-64 rounded-full bg-indigo-600/25 blur-3xl"></div>
-            <div class="pointer-events-none absolute -bottom-24 -left-24 w-64 h-64 rounded-full bg-amber-500/20 blur-3xl"></div>
+            <div class="pointer-events-none absolute inset-0 overflow-hidden">
+                <div class="absolute -top-24 -right-24 w-64 h-64 rounded-full bg-indigo-600/25 blur-3xl"></div>
+                <div class="absolute -bottom-24 -left-24 w-64 h-64 rounded-full bg-amber-500/20 blur-3xl"></div>
+            </div>
 
-            <div class="relative max-w-4xl w-full mx-auto space-y-3.5 sm:space-y-5">
+            <div
+                class="relative max-w-4xl w-full mx-auto space-y-3.5 sm:space-y-5"
+                :class="isStageMode ? 'min-h-full flex flex-col justify-between pb-4' : ''"
+            >
                 <!-- Exit Stage Mode Button (Visible in Mobile Recording Mode) -->
                 <div x-show="isStageMode" x-cloak class="flex items-center justify-between gap-2 pb-1">
                     <span class="text-[11px] font-bold text-amber-300/90">🌙 البث المباشر للقرعة</span>

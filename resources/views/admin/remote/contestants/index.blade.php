@@ -7,6 +7,32 @@
 
         @include('admin.remote._nav')
 
+        @if (auth()->id() === 1 || auth()->user()?->app === 'super-admin')
+            <div class="bg-rose-50/70 border border-rose-200 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                <div>
+                    <div class="text-sm font-extrabold text-rose-950">إدارة البيانات (صلاحية الإدارة العليا فقط)</div>
+                    <p class="text-xs text-rose-700 mt-0.5">تُطبّق هذه الإجراءات على المتسابقين والإجابات فقط، ولن يتم حذف أي سؤال من بنك الأسئلة.</p>
+                </div>
+                <div class="flex flex-wrap gap-2 shrink-0">
+                    <form method="POST" action="{{ route('admin.remote.contestants.reset_scores') }}"
+                        onsubmit="return confirm('هل أنت متأكد من تصفير جميع الإجابات والنقاط؟ سيبقى المتسابقون والأسئلة دون حذف.')">
+                        @csrf
+                        <button type="submit" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-extrabold shadow-sm transition">
+                            ↺ تصفير النقاط والإجابات
+                        </button>
+                    </form>
+                    <form method="POST" action="{{ route('admin.remote.contestants.destroy_all') }}"
+                        onsubmit="return confirm('تحذير: سيتم حذف جميع المتسابقين وإجاباتهم نهائياً مع الإبقاء على الأسئلة. هل تريد المتابعة؟')">
+                        @csrf
+                        @method('DELETE')
+                        <button type="submit" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold shadow-sm transition">
+                            🗑 حذف جميع المتسابقين
+                        </button>
+                    </form>
+                </div>
+            </div>
+        @endif
+
         <form method="GET" class="flex flex-wrap gap-2 items-end bg-white rounded-2xl border border-slate-200/80 p-4">
             <div class="flex-1 min-w-[200px]">
                 <x-input-label for="q" :value="'بحث بالاسم أو الهاتف'" class="mb-1 text-xs font-bold" />
