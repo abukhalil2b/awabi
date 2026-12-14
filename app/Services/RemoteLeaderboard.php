@@ -97,10 +97,14 @@ class RemoteLeaderboard
      */
     public static function raffle(Collection $board, int $target = 10): array
     {
-        $eligible = $board->filter(fn ($row) => $row->total_points > 0)->values();
+        $eligible = $board
+            ->filter(fn ($row) => $row->total_points > 0)
+            ->unique('id')
+            ->values();
 
         $confirmed = collect();
         $pool = collect();
+        $seenIds = [];
         $slots = 0;
         $poolPoints = null;
         $poolCorrect = null;
@@ -113,14 +117,26 @@ class RemoteLeaderboard
                 break;
             }
 
-            $count = $tierMembers->count();
+            $uniqueTier = $tierMembers
+                ->reject(fn ($row) => isset($seenIds[$row->id]))
+                ->unique('id')
+                ->values();
+
+            $count = $uniqueTier->count();
+            if ($count === 0) {
+                continue;
+            }
+
             if ($count <= $remaining) {
-                $confirmed = $confirmed->concat($tierMembers);
+                foreach ($uniqueTier as $member) {
+                    $seenIds[$member->id] = true;
+                }
+                $confirmed = $confirmed->concat($uniqueTier);
                 $remaining -= $count;
             } else {
-                $pool = $tierMembers->values();
+                $pool = $uniqueTier->values();
                 $slots = $remaining;
-                $first = $tierMembers->first();
+                $first = $uniqueTier->first();
                 $poolPoints = $first->total_points;
                 $poolCorrect = $first->correct_count;
                 break;
