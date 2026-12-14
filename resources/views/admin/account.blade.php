@@ -3,7 +3,7 @@
         <div class="flex items-center justify-between gap-3">
             <div>
                 <h1 class="text-2xl font-extrabold text-slate-900">بيانات دخول حساب الإدارة</h1>
-                <p class="text-xs text-slate-500 mt-1">يمكنك من هنا تغيير الاسم، رقم أو اسم المستخدم للدخول، وكلمة المرور.</p>
+                <p class="text-xs text-slate-500 mt-1">يمكنك من هنا تغيير الاسم المعروض وكلمة المرور.</p>
             </div>
             <a href="{{ $user->app === 'remote-admin' ? route('admin.remote.questions.index') : route('admin.dashboard') }}" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">
                 ← الرئيسية
@@ -28,10 +28,9 @@
             </div>
 
             <div>
-                <x-input-label for="phone" :value="'رقم أو اسم المستخدم لتسجيل الدخول'" class="mb-1.5 font-bold text-slate-700" />
-                <x-text-input id="phone" name="phone" type="text" dir="ltr" class="text-right" :value="old('phone', $user->phone)" required autocomplete="username" />
-                <p class="text-[11px] text-slate-500 mt-1">هذا هو المعرّف الذي تدخل به في صفحة <code class="font-bold text-slate-700">/login</code> (يمكن أن يكون رقماً أو اسم مستخدم).</p>
-                <x-input-error :messages="$errors->get('phone')" class="mt-1.5" />
+                <x-input-label for="phone" :value="'اسم المستخدم لتسجيل الدخول (ثابت)'" class="mb-1.5 font-bold text-slate-700" />
+                <x-text-input id="phone" type="text" dir="ltr" class="text-right bg-slate-100 text-slate-600 cursor-not-allowed" :value="$user->phone" disabled readonly />
+                <p class="text-[11px] text-slate-500 mt-1">ممنوع تغيير اسم المستخدم من هذه الصفحة.</p>
             </div>
 
             <div class="pt-3 border-t border-slate-100 space-y-4">
