@@ -1,17 +1,4 @@
 @php
-    $rankTitles = [
-        1 => 'المركز الأول',
-        2 => 'المركز الثاني',
-        3 => 'المركز الثالث',
-        4 => 'المركز الرابع',
-        5 => 'المركز الخامس',
-        6 => 'المركز السادس',
-        7 => 'المركز السابع',
-        8 => 'المركز الثامن',
-        9 => 'المركز التاسع',
-        10 => 'المركز العاشر',
-    ];
-
     $confirmedData = $raffle['confirmed']->values()->map(fn ($row) => [
         'id' => $row->id,
         'name' => $row->name,
@@ -41,17 +28,15 @@
             confirmed: @js($confirmedData),
             pool: @js($poolData),
             slotsCount: {{ $raffle['slots'] }},
-            startRank: {{ $raffle['start_rank'] }},
-            rankTitles: @js($rankTitles),
         })"
         class="space-y-6"
     >
         <!-- Top Header & Controls -->
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 print:hidden">
             <div>
-                <h1 class="text-2xl font-extrabold text-slate-900">القرعة الإلكترونية — {{ $start->locale('ar')->translatedFormat('F Y') }}</h1>
+                <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900">القرعة الإلكترونية — {{ $start->locale('ar')->translatedFormat('F Y') }}</h1>
                 <p class="text-xs text-slate-500 mt-1">
-                    اختيار 10 فائزين حسب أعلى النقاط، مع حسم أي تكرار عند خط الفائزين بالقرعة، وإخفاء جزء من الهاتف لحفظ الخصوصية.
+                    اختيار 10 فائزين متساوين في الجائزة من أصحاب أعلى النقاط، مع حسم أي تعادل في النقاط بالقرعة، وإخفاء جزء من الهاتف لحفظ الخصوصية.
                 </p>
             </div>
             <div class="flex flex-wrap gap-2">
@@ -120,7 +105,7 @@
                         </span>
                     @elseif ($raffle['confirmed']->count() >= 10)
                         <span class="px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/30 text-emerald-200 font-bold">
-                            ✓ تم حسم المراكز العشرة بدون قرعة
+                            ✓ تم تحديد الفائزين العشرة بدون قرعة
                         </span>
                     @endif
                 </div>
@@ -135,22 +120,22 @@
             @else
                 <!-- 10 Winner Slots Grid -->
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-                    <template x-for="slot in slots" :key="slot.rank">
+                    <template x-for="slot in slots" :key="slot.index">
                         <div
                             class="relative flex items-center justify-between gap-3 rounded-2xl border px-4 py-3.5 transition-all duration-300"
                             :class="cardClass(slot)"
                         >
-                            <!-- Rank & Label -->
+                            <!-- Winner Slot & Label -->
                             <div class="flex items-center gap-3 min-w-0">
                                 <div
                                     class="w-11 h-11 rounded-2xl flex items-center justify-center font-black text-base shrink-0 shadow"
                                     :class="badgeClass(slot)"
-                                    x-text="slot.rank <= 3 ? ['🥇','🥈','🥉'][slot.rank - 1] : slot.rank"
+                                    x-text="slot.winner ? '🎁' : slot.index"
                                 ></div>
 
                                 <div class="min-w-0">
                                     <div class="flex items-center gap-2 flex-wrap">
-                                        <span class="text-xs font-extrabold text-amber-300" x-text="rankTitles[slot.rank]"></span>
+                                        <span class="text-xs font-extrabold text-amber-300" x-text="'فائز ' + slot.index"></span>
                                         <template x-if="slot.type === 'confirmed'">
                                             <span class="px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/30 text-emerald-200 text-[10px] font-bold">تأهل مباشر</span>
                                         </template>
@@ -217,7 +202,7 @@
                             :disabled="isDrawing || remainingSlotsCount() === 0"
                             class="px-6 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-500 disabled:opacity-40 disabled:cursor-not-allowed text-white font-extrabold text-sm transition"
                         >
-                            سحب المركز التالي
+                            سحب الفائز التالي
                         </button>
 
                         <button
@@ -242,7 +227,7 @@
                             المتنافسون في القرعة ({{ $raffle['pool']->count() }} متسابقاً متعادلين عند {{ $raffle['pool_points'] }} نقطة)
                         </h3>
                         <p class="text-xs text-slate-500 mt-0.5">
-                            يتم اختيار {{ $raffle['slots'] }} فائزاً عشوائياً من هذه المجموعة لإكمال المراكز العشرة الأولى (من المركز {{ $raffle['start_rank'] }} إلى المركز {{ $raffle['start_rank'] + $raffle['slots'] - 1 }}).
+                            يتم اختيار {{ $raffle['slots'] }} فائزاً عشوائياً من هذه المجموعة لإكمال قائمة الفائزين العشرة (جميعهم بنفس الجائزة).
                         </p>
                     </div>
                 </div>
@@ -290,8 +275,6 @@
                 confirmed: config.confirmed || [],
                 pool: config.pool || [],
                 slotsCount: config.slotsCount || 0,
-                startRank: config.startRank || 1,
-                rankTitles: config.rankTitles || {},
                 hidePhone: true,
                 isDrawing: false,
                 isFullscreen: false,
@@ -310,11 +293,11 @@
                     const total = Math.min(10, this.confirmed.length + this.slotsCount);
 
                     for (let i = 0; i < total; i++) {
-                        const rank = i + 1;
+                        const index = i + 1;
                         if (i < this.confirmed.length) {
                             const c = this.confirmed[i];
                             list.push({
-                                rank,
+                                index,
                                 type: 'confirmed',
                                 winner: c,
                                 rolling: false,
@@ -326,7 +309,7 @@
                             });
                         } else {
                             list.push({
-                                rank,
+                                index,
                                 type: 'raffle',
                                 winner: null,
                                 rolling: false,
@@ -439,18 +422,15 @@
                         return 'bg-indigo-900/60 border-indigo-400 shadow-lg shadow-indigo-500/20 scale-[1.01]';
                     }
                     if (slot.winner) {
-                        if (slot.rank === 1) return 'bg-gradient-to-l from-amber-500/20 to-slate-900/90 border-amber-400/60 shadow-lg';
-                        if (slot.rank <= 3) return 'bg-white/10 border-amber-400/35';
-                        return 'bg-white/5 border-emerald-400/30';
+                        return 'bg-white/10 border-amber-400/45 shadow-lg';
                     }
                     return 'bg-white/[0.03] border-white/10';
                 },
 
                 badgeClass(slot) {
-                    if (slot.rank === 1) return 'bg-amber-400 text-slate-950';
-                    if (slot.rank === 2) return 'bg-slate-200 text-slate-900';
-                    if (slot.rank === 3) return 'bg-amber-700 text-white';
-                    return slot.winner ? 'bg-emerald-500/25 border border-emerald-400/40 text-emerald-200' : 'bg-white/10 text-slate-400';
+                    return slot.winner
+                        ? 'bg-amber-400/20 border border-amber-300/40 text-amber-200'
+                        : 'bg-white/10 text-slate-400';
                 },
 
                 async toggleFullscreen() {

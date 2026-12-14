@@ -106,7 +106,7 @@ class RemoteLeaderboard
         $poolCorrect = null;
         $remaining = $target;
 
-        $tiers = $eligible->groupBy(fn ($row) => $row->total_points . ':' . $row->correct_count);
+        $tiers = $eligible->groupBy(fn ($row) => $row->total_points);
 
         foreach ($tiers as $tierMembers) {
             if ($remaining <= 0) {
