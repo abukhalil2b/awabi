@@ -14,8 +14,7 @@ use Illuminate\Support\Facades\Cache;
  * قواعد الترتيب (بالأولوية):
  *  1. مجموع النقاط في الشهر (من الأسئلة المغلقة فقط).
  *  2. عدد الإجابات الصحيحة.
- *  3. مجموع زمن الاستجابة (الأسرع يتقدّم).
- *  4. أسبقية التسجيل.
+ *  3. تساوي النقاط والإجابات الصحيحة يُحسم بالقرعة في لوحة الفائزين.
  */
 class RemoteLeaderboard
 {
@@ -59,12 +58,10 @@ class RemoteLeaderboard
             ->selectRaw('c.id, c.name, c.phone, c.created_at, s.name as state_name,
                 SUM(remote_answers.points) as total_points,
                 SUM(CASE WHEN remote_answers.is_correct = 1 THEN 1 ELSE 0 END) as correct_count,
-                COUNT(*) as answered_count,
-                SUM(remote_answers.response_seconds) as total_seconds')
+                COUNT(*) as answered_count')
             ->orderByDesc('total_points')
             ->orderByDesc('correct_count')
-            ->orderBy('total_seconds')
-            ->orderBy('c.created_at')
+            ->orderBy('c.id')
             ->get();
 
         return $rows->values()->map(function ($row, $index) {
@@ -72,10 +69,72 @@ class RemoteLeaderboard
             $row->total_points = (int) $row->total_points;
             $row->correct_count = (int) $row->correct_count;
             $row->answered_count = (int) $row->answered_count;
-            $row->total_seconds = (int) $row->total_seconds;
+            $row->masked_phone = self::maskPhone((string) $row->phone);
 
             return $row;
         });
+    }
+
+    public static function maskPhone(string $phone): string
+    {
+        $len = mb_strlen($phone);
+        if ($len >= 6) {
+            return mb_substr($phone, 0, 2) . str_repeat('*', $len - 4) . mb_substr($phone, -2);
+        }
+        if ($len >= 4) {
+            return mb_substr($phone, 0, 1) . str_repeat('*', $len - 2) . mb_substr($phone, -1);
+        }
+
+        return str_repeat('*', $len);
+    }
+
+    /**
+     * تقسيم المتصدرين لنظام القرعة (10 فائزين):
+     * نأخذ من الأعلى ترتيباً، فإذا كفى مستوى النقاط دون زيادة يتأهلون مباشرة،
+     * وإذا زاد عدد المتعادلين في مستوى عن المقاعد المتبقية يدخل هذا المستوى وحده القرعة.
+     *
+     * @return array{confirmed: Collection, pool: Collection, slots: int, start_rank: int, pool_points: ?int, pool_correct: ?int}
+     */
+    public static function raffle(Collection $board, int $target = 10): array
+    {
+        $eligible = $board->filter(fn ($row) => $row->total_points > 0)->values();
+
+        $confirmed = collect();
+        $pool = collect();
+        $slots = 0;
+        $poolPoints = null;
+        $poolCorrect = null;
+        $remaining = $target;
+
+        $tiers = $eligible->groupBy(fn ($row) => $row->total_points . ':' . $row->correct_count);
+
+        foreach ($tiers as $tierMembers) {
+            if ($remaining <= 0) {
+                break;
+            }
+
+            $count = $tierMembers->count();
+            if ($count <= $remaining) {
+                $confirmed = $confirmed->concat($tierMembers);
+                $remaining -= $count;
+            } else {
+                $pool = $tierMembers->values();
+                $slots = $remaining;
+                $first = $tierMembers->first();
+                $poolPoints = $first->total_points;
+                $poolCorrect = $first->correct_count;
+                break;
+            }
+        }
+
+        return [
+            'confirmed' => $confirmed->values(),
+            'pool' => $pool->values(),
+            'slots' => $slots,
+            'start_rank' => $confirmed->count() + 1,
+            'pool_points' => $poolPoints,
+            'pool_correct' => $poolCorrect,
+        ];
     }
 
     /**

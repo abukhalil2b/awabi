@@ -62,4 +62,5 @@ Route::prefix('admin/remote')
 
         Route::get('leaderboard', [AdminLeaderboardController::class, 'index'])->name('leaderboard');
         Route::get('leaderboard/export', [AdminLeaderboardController::class, 'export'])->name('leaderboard.export');
+        Route::get('raffle', [AdminLeaderboardController::class, 'raffle'])->name('raffle');
     });

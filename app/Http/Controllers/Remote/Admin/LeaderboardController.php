@@ -44,7 +44,7 @@ class LeaderboardController extends Controller
         return response()->streamDownload(function () use ($rows) {
             $out = fopen('php://output', 'w');
             fwrite($out, "\xEF\xBB\xBF"); // BOM لعرض العربية بشكل صحيح في Excel
-            fputcsv($out, ['الترتيب', 'الاسم', 'الهاتف', 'الولاية', 'النقاط', 'الإجابات الصحيحة', 'عدد المشاركات', 'مجموع زمن الاستجابة (ثانية)']);
+            fputcsv($out, ['الترتيب', 'الاسم', 'الهاتف', 'الولاية', 'النقاط', 'الإجابات الصحيحة', 'عدد المشاركات']);
             foreach ($rows as $row) {
                 fputcsv($out, [
                     $row->rank,
@@ -54,11 +54,32 @@ class LeaderboardController extends Controller
                     $row->total_points,
                     $row->correct_count,
                     $row->answered_count,
-                    $row->total_seconds,
                 ]);
             }
             fclose($out);
         }, $filename, ['Content-Type' => 'text/csv; charset=UTF-8']);
+    }
+
+    public function raffle(Request $request)
+    {
+        [$month, $stateId] = $this->filters($request);
+
+        $board = RemoteLeaderboard::forMonth($month, $stateId);
+        $raffle = RemoteLeaderboard::raffle($board, 10);
+
+        [$start, $end] = RemoteLeaderboard::monthRange($month);
+        $questionsCount = RemoteQuestion::where('status', RemoteQuestion::CLOSED)
+            ->whereBetween('opened_at', [$start, $end])
+            ->count();
+        $openInMonth = RemoteQuestion::where('status', RemoteQuestion::OPEN)
+            ->whereBetween('opened_at', [$start, $end])
+            ->exists();
+
+        $states = State::orderBy('name')->get(['id', 'name']);
+
+        return view('admin.remote.raffle', compact(
+            'raffle', 'board', 'month', 'stateId', 'states', 'questionsCount', 'openInMonth', 'start'
+        ));
     }
 
     private function filters(Request $request): array

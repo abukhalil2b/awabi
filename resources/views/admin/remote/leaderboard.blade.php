@@ -5,10 +5,11 @@
                 <h1 class="text-2xl font-extrabold text-slate-900">الترتيب الشهري — {{ $start->locale('ar')->translatedFormat('F Y') }}</h1>
                 <p class="text-xs text-slate-500 mt-1">
                     الأسئلة المحتسبة: {{ $questionsCount }} • المشاركون في الشهر: {{ $board->count() }}
-                    — الترتيب حسب: النقاط ثم عدد الإجابات الصحيحة ثم الأسرع في الإجابة.
+                    — الترتيب حسب: النقاط ثم عدد الإجابات الصحيحة (تساوي النتائج يُحسم بالقرعة).
                 </p>
             </div>
-            <div class="flex gap-2 print:hidden">
+            <div class="flex flex-wrap gap-2 print:hidden">
+                <a href="{{ route('admin.remote.raffle', request()->only('month', 'state_id')) }}" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold shadow-sm">🎲 نظام القرعة (10 فائزين)</a>
                 <a href="{{ route('admin.remote.leaderboard.export', request()->query()) }}" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">تصدير Excel (CSV)</a>
                 <button onclick="window.print()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">طباعة</button>
             </div>
@@ -57,7 +58,6 @@
                         <th class="px-4 py-3 text-right">الولاية</th>
                         <th class="px-4 py-3 text-right">النقاط</th>
                         <th class="px-4 py-3 text-right">صحيحة / مشاركات</th>
-                        <th class="px-4 py-3 text-right">مجموع زمن الاستجابة</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100">
@@ -71,11 +71,10 @@
                             <td class="px-4 py-2.5 text-xs">{{ trim((string) $row->state_name) ?: '—' }}</td>
                             <td class="px-4 py-2.5 font-black text-indigo-700">{{ $row->total_points }}</td>
                             <td class="px-4 py-2.5">{{ $row->correct_count }} / {{ $row->answered_count }}</td>
-                            <td class="px-4 py-2.5 text-xs text-slate-500">{{ intdiv($row->total_seconds, 3600) }}س {{ intdiv($row->total_seconds % 3600, 60) }}د</td>
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="7" class="px-4 py-10 text-center text-slate-500">لا توجد نتائج محتسبة في هذا الشهر.</td>
+                            <td colspan="6" class="px-4 py-10 text-center text-slate-500">لا توجد نتائج محتسبة في هذا الشهر.</td>
                         </tr>
                     @endforelse
                 </tbody>

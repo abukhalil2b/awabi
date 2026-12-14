@@ -94,7 +94,7 @@
                 </div>
                 <x-input-error :messages="$errors->get('choice')" class="mt-2" />
 
-                <p class="text-[11px] text-slate-500 mt-3">تنبيه: يُسمح بإجابة واحدة فقط ولا يمكن تعديلها بعد الإرسال. الإجابة الأسرع تتقدّم عند تساوي النقاط.</p>
+                <p class="text-[11px] text-slate-500 mt-3">تنبيه: يُسمح بإجابة واحدة فقط ولا يمكن تعديلها بعد الإرسال، والمهم الإجابة قبل إغلاق السؤال.</p>
 
                 <x-primary-button class="w-full mt-3 py-3 text-base" x-bind:disabled="!choice || sending"
                     @click="if (!confirm('تأكيد إرسال الإجابة؟ لا يمكن تعديلها بعد الإرسال.')) $event.preventDefault()">
